@@ -1,0 +1,40 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: Two-Tier Path Solver & Targeted Enforcer Selection
+%% SVG COMPILER: mmdc -i two_tier_routing_solver.mmd -o ../assets/two_tier_routing_solver.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech enterprise network routing graph diagram showing the Two-Tier Path Solver and Targeted Enforcer Selection. Dark mode with glowing cyan and electric blue laser path lines. Shows an end-to-end traffic path from Source AP_BILLING in AWS VPC across Transit Gateway, traversing a Check Point Perimeter Gateway in On-Prem DC, down through Dell Enterprise SONiC Leaf Switches, arriving at Destination AP_ORACLE DB. Highlights how the solver selectively compiles firewall rules ONLY on the traversed enforcers, avoiding unnecessary rule bloat on untouched firewalls. Crisp vector tech schematic, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart LR
+    subgraph SOURCE ["1. Source Workload"]
+        SRC["💻 AP_BILLING_PROD<br/><i>AWS VPC (203.0.113.50)</i>"]
+    end
+
+    subgraph TRAVERSED_PATH ["2. Calculated Transit Path (Selective Compilation)"]
+        AWS_FW["☁️ Enforcer 1: AWS Network Firewall<br/><b>[COMPILES EGRESS RULE]</b>"]
+        TGW["🌐 AWS Transit Gateway / DirectConnect"]
+        CHK["🛡️ Enforcer 2: Check Point Perimeter Gateway<br/><b>[COMPILES TRANSIT ACL]</b>"]
+        SONIC["⚡ Enforcer 3: Dell SONiC Leaf Switch (POD-01)<br/><b>[COMPILES INGRESS ACL]</b>"]
+        
+        SRC --> AWS_FW --> TGW --> CHK --> SONIC
+    end
+
+    subgraph TARGET ["3. Destination Workload"]
+        DST["🏛️ AP_ORACLE_DB<br/><i>Core Datacenter (10.200.5.10)</i>"]
+        SONIC --> DST
+    end
+
+    subgraph UNTOUCHED ["🚫 Untouched Enforcement Points (Zero Rule Bloat)"]
+        AZURE_NSG["☁️ Azure NSGs (Untouched)"]
+        GCP_FW["☁️ GCP Firewall (Untouched)"]
+        NSXT_DMZ["🔒 NSX-T DMZ (Untouched)"]
+    end
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef traversed fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#ecfdf5;
+    classDef untouched fill:#1e1e24,stroke:#475569,stroke-dasharray: 5 5,color:#94a3b8;
+    class AWS_FW traversed;
+    class CHK traversed;
+    class SONIC traversed;
+    class AZURE_NSG untouched;
+    class GCP_FW untouched;
+    class NSXT_DMZ untouched;

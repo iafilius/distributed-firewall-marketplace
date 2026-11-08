@@ -1,0 +1,124 @@
+# Platform-Agnostic Firewall Access Policies (Aerleon Compatible)
+policy:
+  header:
+    target: multi_platform
+    name: enterprise_mesh_security_policy
+    comment: "Automated Enterprise Desired State Security Rules (East-West & North-South)"
+
+  terms:
+    # --- East-West Microsegmentation Rules ---
+    - name: ew-aws-billing-web-to-db
+      source:
+        - AP_BILLING_WEB
+      destination:
+        - AP_BILLING_DB
+      service:
+        - MYSQL
+      action: accept
+      logging: log
+      comment: "AWS VPC East-West: Web Tier to Aurora DB Cluster"
+
+    - name: ew-azure-payment-web-to-db
+      source:
+        - AP_PAYMENT_WEB
+      destination:
+        - AP_PAYMENT_DB
+      service:
+        - MSSQL
+      action: accept
+      logging: log
+      comment: "Azure VNet East-West: Payment Web to Cardholder Encrypted DB"
+
+    - name: ew-nsxt-sap-app-to-db
+      source:
+        - SAP_ERP_APP
+      destination:
+        - SAP_ERP_DB
+      service:
+        - POSTGRESQL
+      action: accept
+      logging: log
+      comment: "Private Cloud DFW East-West: SAP App Servers to HANA Database"
+
+    # --- Cross-Cloud & Hybrid North-South Routed Rules ---
+    - name: ns-aws-billing-to-azure-payment
+      source:
+        - AP_BILLING_WEB
+      destination:
+        - AP_PAYMENT_WEB
+      service:
+        - HTTPS
+      action: accept
+      logging: log
+      comment: "Cross-Cloud Transit: AWS Billing calling Azure Payment Gateway API"
+
+    - name: ns-aws-billing-to-sap-erp
+      source:
+        - AP_BILLING_WEB
+      destination:
+        - SAP_ERP_APP
+      service:
+        - SAP_RFC
+      action: accept
+      logging: log
+      comment: "Hybrid Cloud: AWS Billing syncing transactions with On-Prem SAP ERP"
+
+    - name: ns-sap-erp-to-us-mainframe
+      source:
+        - SAP_ERP_APP
+      destination:
+        - US_LEGACY_MAINFRAME
+      service:
+        - IBM_TN3270
+      action: accept
+      logging: log
+      comment: "Transatlantic WAN: On-Prem SAP synchronizing with US Legacy Mainframe DB2"
+
+    - name: ns-global-auth-access
+      source:
+        - AP_BILLING_WEB
+        - AP_PAYMENT_WEB
+        - SAP_ERP_APP
+      destination:
+        - CORP_AUTH_SERVERS
+      service:
+        - LDAP_SECURE
+      action: accept
+      logging: log
+      comment: "Mandatory Platform Baseline: Workloads authenticating against Corp AD"
+
+    - name: ns-global-telemetry-ingestion
+      source:
+        - SEC_MGMT_MONITORING
+      destination:
+        - AP_BILLING_WEB
+        - AP_PAYMENT_WEB
+        - SAP_ERP_APP
+        - US_LEGACY_MAINFRAME
+      service:
+        - PROMETHEUS_NODE_EXPORTER
+      action: accept
+      logging: log
+      comment: "Global SecOps Telemetry: Scraping metrics across all environments"
+
+    - name: ns-inbound-internet-dmz
+      source:
+        - PUBLIC_INTERNET
+      destination:
+        - AP_PAYMENT_WEB
+      service:
+        - HTTPS
+      action: accept
+      logging: log
+      comment: "Inbound DMZ Ingress: Public consumers initiating checkout transactions"
+
+    - name: default-deny-all
+      source:
+        - ANY
+      destination:
+        - ANY
+      service:
+        - ANY
+      action: drop
+      logging: log
+      comment: "Zero-Trust Implicit Drop Baseline"

@@ -1,0 +1,23 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#1e293b', 'primaryTextColor': '#f8fafc', 'primaryBorderColor': '#3b82f6', 'lineColor': '#60a5fa', 'secondaryColor': '#0f172a'}}}%%
+flowchart LR
+    subgraph S1 ["1. Client-Side Submission"]
+        DEV["🧑‍💻 <b>Developer / Consumer</b>"]
+        FORM["📝 <b>Developer Portal Marketplace IDP / ServiceNow</b><br/><i>(Standardized AP Intent)</i>"]
+        WASM["⚡ <b>In-Process OPA Wasm</b><br/><i>(<1ms client evaluation)</i>"]
+        DEV --> FORM --> WASM
+    end
+
+    subgraph S2 ["2. Governance Handshake"]
+        SP["🛡️ <b>Destination Service Owner</b><br/><i>(Two-Sided Mutual Consent)</i>"]
+        WASM ==>|"✅ Instant Pass"| SP
+        WASM -.->|"❌ Policy Breach"| DEV
+    end
+
+    subgraph S3 ["3. GitOps Dispatch"]
+        GIT["📜 <b>Cryptographic Pull Request</b><br/><i>(Ready for compiler pipeline)</i>"]
+        SP ==>|"Approved"| GIT
+    end
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef success fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#f8fafc;
+    class WASM,SP,GIT success;

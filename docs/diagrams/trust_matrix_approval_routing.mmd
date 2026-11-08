@@ -1,0 +1,34 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: Trust Matrix Distance & Automated Escalation Approval Routing
+%% SVG COMPILER: mmdc -i trust_matrix_approval_routing.mmd -o ../assets/trust_matrix_approval_routing.mmd.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech enterprise governance flowchart showing the Trust Matrix Distance and Automated Approval Routing Engine. Dark mode with glowing cyan, emerald green, amber, and purple neon path lines. Shows 4 tiered approval distances: 1. Distance 0 (Intra-AP, same team) -> Instant Auto-Approval, 2. Distance 1 (Same Department) -> 1-Click Provider AP Sign-Off, 3. Distance 2 (Cross-Department) -> Dual Sign-Off (Consumer & Provider Leads), 4. Distance 3 (Restricted / PCI Zone) -> Triple Sign-Off (App Owner + SecOps Architecture + Compliance). Shows SLA timer with automated escalation to on-call manager if unapproved after 24 hours. Crisp vector infographic, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart TB
+    subgraph REQUEST ["1. Access Request Submitted in Backstage"]
+        REQ["📝 <code>AP_CONSUMER -> AP_PROVIDER</code><br/>Contract: Port 443 (HTTPS)"]
+    end
+
+    subgraph TRUST_MATRIX ["2. Trust Matrix Distance Calculation"]
+        D0["🟢 <b>Distance 0: Intra-AP (Same Team)</b><br/>• Auto-Approved in &lt; 1s (Zero Friction)"]
+        D1["🟡 <b>Distance 1: Same Department</b><br/>• Provider AP Owner Sign-off (SLA: 4h)"]
+        D2["🟠 <b>Distance 2: Cross-Department</b><br/>• Dual Sign-off (Consumer & Provider Leads)"]
+        D3["🔴 <b>Distance 3: Restricted / PCI Zone</b><br/>• Triple Sign-off (Owner + SecOps + Compliance)"]
+    end
+
+    subgraph ESCALATION ["3. Automated SLA Escalation (24h Timer)"]
+        TIMER["⏳ SLA Timer Running..."]
+        ESC["🚨 Unresponsive Owner -> Escalated to Department Director & On-Call"]
+        TIMER -->|24h Exceeded| ESC
+    end
+
+    subgraph PROVISION ["4. Automated Hardware Provisioning"]
+        DISPATCH["🚀 Approved Intent Sent to Aerleon & Connectors"]
+    end
+
+    REQUEST --> TRUST_MATRIX
+    D1 & D2 & D3 -.-> TIMER
+    D0 & D1 & D2 & D3 ==>|Approved| DISPATCH
+    ESC ==>|Emergency Manager Approval| DISPATCH
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;

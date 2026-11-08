@@ -1,0 +1,44 @@
+{
+  "resource_type": "NatRulesListResult",
+  "tier0_gateway": "T0-GW-PROD",
+  "nat_rules": [
+    {
+      "resource_type": "PolicyNatRule",
+      "id": "dnat-payment-gateway-vip",
+      "display_name": "dnat-payment-gateway-vip",
+      "sequence_number": 10,
+      "action": "DNAT",
+      "match_destination_network": "192.168.200.50",
+      "translated_network": "203.0.113.10",
+      "enabled": true,
+      "logging": true,
+      "comments": "Expose Payment Gateway via Transit VIP with Port Translation (443 -> 8443)",
+      "translated_ports": "8443"
+    },
+    {
+      "resource_type": "PolicyNatRule",
+      "id": "snat-billing-to-external-partner",
+      "display_name": "snat-billing-to-external-partner",
+      "sequence_number": 20,
+      "action": "SNAT",
+      "match_source_network": "203.0.113.0/24",
+      "match_destination_network": "203.0.113.0/24",
+      "translated_network": "198.51.100.25",
+      "enabled": true,
+      "logging": true,
+      "comments": "Hide internal IP range when calling external partner APIs"
+    },
+    {
+      "resource_type": "PolicyNatRule",
+      "id": "static-1to1-auth-cluster",
+      "display_name": "static-1to1-auth-cluster",
+      "sequence_number": 30,
+      "action": "REFLEXIVE",
+      "match_source_network": "10.50.0.15",
+      "translated_network": "192.168.100.15",
+      "enabled": true,
+      "logging": true,
+      "comments": "Bi-directional 1:1 Static NAT for Auth Sync"
+    }
+  ]
+}

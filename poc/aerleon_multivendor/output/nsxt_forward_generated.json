@@ -1,0 +1,91 @@
+{
+  "resource_type": "SecurityPolicy",
+  "id": "marketplace-connectivity-rules",
+  "display_name": "DFW Policy - marketplace_connectivity_rules",
+  "category": "Application",
+  "stateful": true,
+  "tcp_strict": true,
+  "locked": false,
+  "comments": "Automated Policy generated from Agnostic Marketplace State",
+  "rules": [
+    {
+      "id": "allow-billing-to-payment",
+      "display_name": "allow-billing-to-payment",
+      "sequence_number": 10,
+      "source_groups": [
+        "203.0.113.10/32",
+        "203.0.113.11/32"
+      ],
+      "destination_groups": [
+        "10.200.5.50/32"
+      ],
+      "services": [
+        "/policy/api/v1/infra/services/HTTPS"
+      ],
+      "action": "ALLOW",
+      "logged": true,
+      "direction": "IN_OUT",
+      "ip_protocol": "IPV4_IPV6",
+      "notes": "AP-Billing connecting to AP-Payment Gateway (Lease TTL: 180 Days)"
+    },
+    {
+      "id": "allow-auth-services",
+      "display_name": "allow-auth-services",
+      "sequence_number": 20,
+      "source_groups": [
+        "203.0.113.10/32",
+        "203.0.113.11/32",
+        "10.200.5.50/32"
+      ],
+      "destination_groups": [
+        "10.50.0.0/24"
+      ],
+      "services": [
+        "/policy/api/v1/infra/services/LDAP_SECURE"
+      ],
+      "action": "ALLOW",
+      "logged": true,
+      "direction": "IN_OUT",
+      "ip_protocol": "IPV4_IPV6",
+      "notes": "Mandatory Platform Baseline: Auth access"
+    },
+    {
+      "id": "allow-monitoring-scraping",
+      "display_name": "allow-monitoring-scraping",
+      "sequence_number": 30,
+      "source_groups": [
+        "172.16.10.0/24"
+      ],
+      "destination_groups": [
+        "203.0.113.10/32",
+        "203.0.113.11/32",
+        "10.200.5.50/32"
+      ],
+      "services": [
+        "/policy/api/v1/infra/services/PROMETHEUS_NODE_EXPORTER"
+      ],
+      "action": "ALLOW",
+      "logged": true,
+      "direction": "IN_OUT",
+      "ip_protocol": "IPV4_IPV6",
+      "notes": "Centralized Telemetry Ingestion"
+    },
+    {
+      "id": "default-deny-all",
+      "display_name": "default-deny-all",
+      "sequence_number": 40,
+      "source_groups": [
+        "ANY"
+      ],
+      "destination_groups": [
+        "ANY"
+      ],
+      "services": [],
+      "action": "DROP",
+      "logged": true,
+      "direction": "IN_OUT",
+      "ip_protocol": "IPV4_IPV6",
+      "notes": "Zero-Trust Default Drop"
+    }
+  ]
+}

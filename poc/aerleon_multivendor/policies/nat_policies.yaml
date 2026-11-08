@@ -1,0 +1,27 @@
+# Platform-Agnostic NAT Policy Definitions
+nat_rules:
+  - name: dnat-payment-gateway-vip
+    type: DNAT # Options: DNAT, SNAT, STATIC_1TO1
+    original_source: ANY
+    original_destination: 192.168.200.50/32 # Global Transit VIP
+    original_service: HTTPS # Port 443
+    translated_source: ORIGINAL
+    translated_destination: 203.0.113.10/32 # Real Backend Workload IP
+    translated_service: "8443" # Backend App Port
+    comment: "Expose Payment Gateway via Transit VIP with Port Translation (443 -> 8443)"
+
+  - name: snat-billing-to-external-partner
+    type: SNAT
+    original_source: 203.0.113.0/24 # Internal Subnet
+    original_destination: 203.0.113.0/24 # External Partner Network
+    original_service: HTTPS
+    translated_source: 198.51.100.25/32 # Public Egress NAT IP
+    translated_destination: ORIGINAL
+    translated_service: ORIGINAL
+    comment: "Hide internal IP range when calling external partner APIs"
+
+  - name: static-1to1-auth-cluster
+    type: STATIC_1TO1
+    internal_ip: 10.50.0.15/32 # Real Domain Controller IP
+    external_ip: 192.168.100.15/32 # Routable Transit IP
+    comment: "Bi-directional 1:1 Static NAT for Auth Sync"

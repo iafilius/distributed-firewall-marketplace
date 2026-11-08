@@ -1,0 +1,46 @@
+# Platform-Agnostic Service Definitions (Aerleon Compatible)
+services:
+  HTTPS:
+    protocol: tcp
+    port: 443
+    comment: "Secure Web Traffic (TLS)"
+
+  HTTP:
+    protocol: tcp
+    port: 80
+    comment: "Cleartext HTTP Traffic"
+
+  MYSQL:
+    protocol: tcp
+    port: 3306
+    comment: "MySQL / Aurora Relational Database"
+
+  MSSQL:
+    protocol: tcp
+    port: 1433
+    comment: "Microsoft SQL Server Database"
+
+  POSTGRESQL:
+    protocol: tcp
+    port: 5432
+    comment: "PostgreSQL / SAP HANA Database Protocol"
+
+  SAP_RFC:
+    protocol: tcp
+    port: 3300
+    comment: "SAP Gateway & RFC Dispatcher Protocol"
+
+  IBM_TN3270:
+    protocol: tcp
+    port: 3270
+    comment: "IBM Mainframe TN3270 Terminal & DB2 Connect"
+
+  LDAP_SECURE:
+    protocol: tcp
+    port: 636
+    comment: "Secure Directory Services (LDAPS)"
+
+  PROMETHEUS_NODE_EXPORTER:
+    protocol: tcp
+    port: 9100
+    comment: "Prometheus Host & Container Telemetry Agent"

@@ -1,0 +1,146 @@
+[
+  {
+    "rule_name": "ew-aws-billing-web-to-db",
+    "sources": [
+      "AP_BILLING_WEB"
+    ],
+    "destinations": [
+      "AP_BILLING_DB"
+    ],
+    "traversed_enforcement_points": [
+      "aws-nsg-billing"
+    ]
+  },
+  {
+    "rule_name": "ew-azure-payment-web-to-db",
+    "sources": [
+      "AP_PAYMENT_WEB"
+    ],
+    "destinations": [
+      "AP_PAYMENT_DB"
+    ],
+    "traversed_enforcement_points": [
+      "azure-nsg-payment"
+    ]
+  },
+  {
+    "rule_name": "ew-nsxt-sap-app-to-db",
+    "sources": [
+      "SAP_ERP_APP"
+    ],
+    "destinations": [
+      "SAP_ERP_DB"
+    ],
+    "traversed_enforcement_points": [
+      "nsxt-dfw-overlay"
+    ]
+  },
+  {
+    "rule_name": "ns-aws-billing-to-azure-payment",
+    "sources": [
+      "AP_BILLING_WEB"
+    ],
+    "destinations": [
+      "AP_PAYMENT_WEB"
+    ],
+    "traversed_enforcement_points": [
+      "aws-network-firewall-eu",
+      "aws-nsg-billing",
+      "azure-firewall-eu",
+      "azure-nsg-payment"
+    ]
+  },
+  {
+    "rule_name": "ns-aws-billing-to-sap-erp",
+    "sources": [
+      "AP_BILLING_WEB"
+    ],
+    "destinations": [
+      "SAP_ERP_APP"
+    ],
+    "traversed_enforcement_points": [
+      "aws-network-firewall-eu",
+      "aws-nsg-billing",
+      "cisco-core-router",
+      "nsxt-dfw-overlay"
+    ]
+  },
+  {
+    "rule_name": "ns-sap-erp-to-us-mainframe",
+    "sources": [
+      "SAP_ERP_APP"
+    ],
+    "destinations": [
+      "US_LEGACY_MAINFRAME"
+    ],
+    "traversed_enforcement_points": [
+      "cisco-core-router",
+      "nsxt-dfw-overlay",
+      "paloalto-us-east"
+    ]
+  },
+  {
+    "rule_name": "ns-global-auth-access",
+    "sources": [
+      "AP_BILLING_WEB",
+      "AP_PAYMENT_WEB",
+      "SAP_ERP_APP"
+    ],
+    "destinations": [
+      "CORP_AUTH_SERVERS"
+    ],
+    "traversed_enforcement_points": [
+      "aws-network-firewall-eu",
+      "aws-nsg-billing",
+      "azure-firewall-eu",
+      "azure-nsg-payment",
+      "cisco-core-router",
+      "nsxt-dfw-overlay"
+    ]
+  },
+  {
+    "rule_name": "ns-global-telemetry-ingestion",
+    "sources": [
+      "SEC_MGMT_MONITORING"
+    ],
+    "destinations": [
+      "AP_BILLING_WEB",
+      "AP_PAYMENT_WEB",
+      "SAP_ERP_APP",
+      "US_LEGACY_MAINFRAME"
+    ],
+    "traversed_enforcement_points": [
+      "aws-network-firewall-eu",
+      "aws-nsg-billing",
+      "azure-firewall-eu",
+      "azure-nsg-payment",
+      "cisco-core-router",
+      "nsxt-dfw-overlay",
+      "paloalto-us-east"
+    ]
+  },
+  {
+    "rule_name": "ns-inbound-internet-dmz",
+    "sources": [
+      "PUBLIC_INTERNET"
+    ],
+    "destinations": [
+      "AP_PAYMENT_WEB"
+    ],
+    "traversed_enforcement_points": [
+      "azure-firewall-eu",
+      "azure-nsg-payment",
+      "checkpoint-core-eu"
+    ]
+  },
+  {
+    "rule_name": "default-deny-all",
+    "sources": [
+      "ANY"
+    ],
+    "destinations": [
+      "ANY"
+    ],
+    "traversed_enforcement_points": []
+  }
+]

@@ -1,0 +1,27 @@
+!
+! ===================================================================
+! Cisco IOS / IOS-XE Extended Access-List Configuration
+! Generated for Policy: enterprise_mesh_security_policy_cisco-core-router
+! ===================================================================
+ip access-list extended ACL_CISCO_CORE_ROUTER
+!
+ remark [Rule] ns-aws-billing-to-sap-erp: Hybrid Cloud: AWS Billing syncing transactions with On-Prem SAP ERP
+ permit tcp host 203.0.113.10 host 10.60.1.50 eq 3300 log
+ permit tcp host 203.0.113.11 host 10.60.1.50 eq 3300 log
+!
+ remark [Rule] ns-sap-erp-to-us-mainframe: Transatlantic WAN: On-Prem SAP synchronizing with US Legacy Mainframe DB2
+ permit tcp host 10.60.1.50 host 192.168.100.50 eq 3270 log
+!
+ remark [Rule] ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD
+ permit tcp host 203.0.113.10 10.50.0.0 0.0.0.255 eq 636 log
+ permit tcp host 203.0.113.11 10.50.0.0 0.0.0.255 eq 636 log
+ permit tcp host 10.200.1.50 10.50.0.0 0.0.0.255 eq 636 log
+ permit tcp host 10.60.1.50 10.50.0.0 0.0.0.255 eq 636 log
+!
+ remark [Rule] ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environments
+ permit tcp 172.16.10.0 0.0.0.255 host 203.0.113.10 eq 9100 log
+ permit tcp 172.16.10.0 0.0.0.255 host 203.0.113.11 eq 9100 log
+ permit tcp 172.16.10.0 0.0.0.255 host 10.200.1.50 eq 9100 log
+ permit tcp 172.16.10.0 0.0.0.255 host 10.60.1.50 eq 9100 log
+ permit tcp 172.16.10.0 0.0.0.255 host 192.168.100.50 eq 9100 log
+!

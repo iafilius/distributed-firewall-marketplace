@@ -1,0 +1,32 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: Developer Persona Zero-Touch Self-Service Journey in Spotify Backstage ("Developer Portal Marketplace")
+%% SVG COMPILER: mmdc -i backstage_developer_journey.mmd -o ../assets/backstage_developer_journey.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech developer experience journey diagram showing the Zero-Touch 4-Step Self-Service Flow in Spotify Backstage (Developer Portal Marketplace). Dark mode with glowing emerald green, cyan, and deep purple laser paths. Shows 4 sequential developer stages: Step 1 (Browse Marketplace Catalog & Select AP_BILLING to AP_PAYMENT), Step 2 (Sub-Millisecond In-Browser OPA Wasm Guardrail Instant Validation), Step 3 (1-Click Submit with Automated Owner Sign-Off), Step 4 (Automated Multi-Cloud Hardware Provisioning with Live Canary Verification). Shows happy developer sipping coffee with zero ticket delays, zero IP exposure, and zero CLI friction. Ultra-clean vector schematic, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart LR
+    subgraph STEP1 ["1. Browse & Select"]
+        S1["🛒 <b>Developer Catalog</b><br/>• Select: <code>AP_BILLING_PROD</code><br/>• Target: <code>AP_PAYMENT_PCI</code><br/>• Contract: HTTPS (443)"]
+    end
+
+    subgraph STEP2 ["2. Instant In-Browser Wasm Check"]
+        S2["⚡ <b>In-Browser OPA Wasm</b><br/>• Sub-Millisecond Guardrail<br/>• Instant Green Checkmark<br/>• Trust Matrix Evaluated"]
+        S1 --> S2
+    end
+
+    subgraph STEP3 ["3. One-Click Approval"]
+        S3["📝 <b>One-Click Submit</b><br/>• Auto-notifies AP Owner in Slack<br/>• 1-Click Interactive Sign-off<br/>• Zero Manual JIRA Tickets"]
+        S2 --> S3
+    end
+
+    subgraph STEP4 ["4. Active & Verified"]
+        S4["🚀 <b>Automated Provisioning</b><br/>• Dell SONiC & Firewalls Updated<br/>• Synthetic Canary Prober: 200 OK<br/>• <b>Live in &lt; 60 Seconds</b>"]
+        S3 --> S4
+    end
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef step fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#ecfdf5;
+    class S1 step;
+    class S2 step;
+    class S3 step;
+    class S4 step;

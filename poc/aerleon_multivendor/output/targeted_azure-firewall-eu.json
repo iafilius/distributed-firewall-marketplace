@@ -1,0 +1,95 @@
+{
+  "type": "Microsoft.Network/firewallPolicies/ruleCollectionGroups",
+  "name": "DefaultNetworkRuleCollectionGroup",
+  "properties": {
+    "priority": 200,
+    "ruleCollections": [
+      {
+        "ruleCollectionType": "FirewallPolicyFilterRuleCollection",
+        "name": "RCG-enterprise_mesh_security_policy_azure-firewall-eu",
+        "priority": 1000,
+        "action": {
+          "type": "Allow"
+        },
+        "rules": [
+          {
+            "ruleType": "NetworkRule",
+            "name": "ns-aws-billing-to-azure-payment",
+            "ipProtocols": [
+              "TCP"
+            ],
+            "sourceAddresses": [
+              "203.0.113.10/32",
+              "203.0.113.11/32"
+            ],
+            "destinationAddresses": [
+              "10.200.1.50/32"
+            ],
+            "destinationPorts": [
+              "443"
+            ],
+            "description": "Cross-Cloud Transit: AWS Billing calling Azure Payment Gateway API"
+          },
+          {
+            "ruleType": "NetworkRule",
+            "name": "ns-global-auth-access",
+            "ipProtocols": [
+              "TCP"
+            ],
+            "sourceAddresses": [
+              "203.0.113.10/32",
+              "203.0.113.11/32",
+              "10.200.1.50/32",
+              "10.60.1.50/32"
+            ],
+            "destinationAddresses": [
+              "10.50.0.0/24"
+            ],
+            "destinationPorts": [
+              "636"
+            ],
+            "description": "Mandatory Platform Baseline: Workloads authenticating against Corp AD"
+          },
+          {
+            "ruleType": "NetworkRule",
+            "name": "ns-global-telemetry-ingestion",
+            "ipProtocols": [
+              "TCP"
+            ],
+            "sourceAddresses": [
+              "172.16.10.0/24"
+            ],
+            "destinationAddresses": [
+              "203.0.113.10/32",
+              "203.0.113.11/32",
+              "10.200.1.50/32",
+              "10.60.1.50/32",
+              "192.168.100.50/32"
+            ],
+            "destinationPorts": [
+              "9100"
+            ],
+            "description": "Global SecOps Telemetry: Scraping metrics across all environments"
+          },
+          {
+            "ruleType": "NetworkRule",
+            "name": "ns-inbound-internet-dmz",
+            "ipProtocols": [
+              "TCP"
+            ],
+            "sourceAddresses": [
+              "0.0.0.0/0"
+            ],
+            "destinationAddresses": [
+              "10.200.1.50/32"
+            ],
+            "destinationPorts": [
+              "443"
+            ],
+            "description": "Inbound DMZ Ingress: Public consumers initiating checkout transactions"
+          }
+        ]
+      }
+    ]
+  }
+}

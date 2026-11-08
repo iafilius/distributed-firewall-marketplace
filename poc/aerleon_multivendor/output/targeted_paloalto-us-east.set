@@ -1,0 +1,53 @@
+# ===================================================================
+# Palo Alto Networks PAN-OS Automated Security Rulebase Configuration
+# Generated for Policy: enterprise_mesh_security_policy_paloalto-us-east
+# ===================================================================
+set cli config-output-format set
+configure
+
+# --- 1. Address Objects ---
+set address AP_BILLING_WEB_1 ip-netmask 203.0.113.10/32 description "AWS Production Billing Web Frontend Microservices"
+set address AP_BILLING_WEB_2 ip-netmask 203.0.113.11/32 description "AWS Production Billing Web Frontend Microservices"
+set address AP_BILLING_DB ip-netmask 10.100.2.10/32 description "AWS Aurora MySQL Database Cluster"
+set address AP_PAYMENT_WEB ip-netmask 10.200.1.50/32 description "Azure PCI Payment Processing Web Gateway"
+set address AP_PAYMENT_DB ip-netmask 10.200.2.50/32 description "Azure SQL Managed Instance (Encrypted Cardholder Data)"
+set address SAP_ERP_APP ip-netmask 10.60.1.50/32 description "Private Cloud VMware SAP S/4HANA Application Servers"
+set address SAP_ERP_DB ip-netmask 198.51.200.10/32 description "Private Cloud PostgreSQL / HANA Database Cluster"
+set address CORP_AUTH_SERVERS ip-netmask 10.50.0.0/24 description "Corporate Active Directory / Kerberos Authentication Cluster"
+set address SEC_MGMT_MONITORING ip-netmask 172.16.10.0/24 description "Centralized Prometheus, Wazuh & SIEM Telemetry Scrapers"
+set address US_LEGACY_MAINFRAME ip-netmask 192.168.100.50/32 description "US East Legacy IBM z16 Mainframe & DB2 Financial Core"
+set address PUBLIC_INTERNET ip-netmask 0.0.0.0/0 description "All external public destinations"
+
+# --- 2. Custom Services ---
+set service HTTPS protocol tcp port 443 description "Secure Web Traffic (TLS)"
+set service HTTP protocol tcp port 80 description "Cleartext HTTP Traffic"
+set service MYSQL protocol tcp port 3306 description "MySQL / Aurora Relational Database"
+set service MSSQL protocol tcp port 1433 description "Microsoft SQL Server Database"
+set service POSTGRESQL protocol tcp port 5432 description "PostgreSQL / SAP HANA Database Protocol"
+set service SAP_RFC protocol tcp port 3300 description "SAP Gateway & RFC Dispatcher Protocol"
+set service IBM_TN3270 protocol tcp port 3270 description "IBM Mainframe TN3270 Terminal & DB2 Connect"
+set service LDAP_SECURE protocol tcp port 636 description "Secure Directory Services (LDAPS)"
+set service PROMETHEUS_NODE_EXPORTER protocol tcp port 9100 description "Prometheus Host & Container Telemetry Agent"
+
+# --- 3. Security Rules ---
+set rulebase security rules "ns-sap-erp-to-us-mainframe" to any
+set rulebase security rules "ns-sap-erp-to-us-mainframe" from any
+set rulebase security rules "ns-sap-erp-to-us-mainframe" source [ SAP_ERP_APP ]
+set rulebase security rules "ns-sap-erp-to-us-mainframe" destination [ US_LEGACY_MAINFRAME ]
+set rulebase security rules "ns-sap-erp-to-us-mainframe" service [ IBM_TN3270 ]
+set rulebase security rules "ns-sap-erp-to-us-mainframe" application any
+set rulebase security rules "ns-sap-erp-to-us-mainframe" action allow
+set rulebase security rules "ns-sap-erp-to-us-mainframe" log-end yes
+set rulebase security rules "ns-sap-erp-to-us-mainframe" description "Transatlantic WAN: On-Prem SAP synchronizing with US Legacy Mainframe DB2"
+
+set rulebase security rules "ns-global-telemetry-ingestion" to any
+set rulebase security rules "ns-global-telemetry-ingestion" from any
+set rulebase security rules "ns-global-telemetry-ingestion" source [ SEC_MGMT_MONITORING ]
+set rulebase security rules "ns-global-telemetry-ingestion" destination [ AP_BILLING_WEB AP_PAYMENT_WEB SAP_ERP_APP US_LEGACY_MAINFRAME ]
+set rulebase security rules "ns-global-telemetry-ingestion" service [ PROMETHEUS_NODE_EXPORTER ]
+set rulebase security rules "ns-global-telemetry-ingestion" application any
+set rulebase security rules "ns-global-telemetry-ingestion" action allow
+set rulebase security rules "ns-global-telemetry-ingestion" log-end yes
+set rulebase security rules "ns-global-telemetry-ingestion" description "Global SecOps Telemetry: Scraping metrics across all environments"
+
+commit

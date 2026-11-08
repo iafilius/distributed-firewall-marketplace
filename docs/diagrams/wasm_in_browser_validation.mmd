@@ -1,0 +1,35 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: In-Browser WebAssembly Validation & Frontend/Backend Policy Symmetry
+%% SVG COMPILER: mmdc -i wasm_in_browser_validation.mmd -o ../assets/wasm_in_browser_validation.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech software architecture diagram showing In-Browser OPA WebAssembly Validation and 100% Policy Symmetry between Client and Backend. Dark mode with glowing cyan, electric blue, and violet laser streams. Shows the same compiled policy.wasm binary bundle running concurrently in the developer's Web Browser (Chrome/Edge/Firefox) during form input (as-you-type instant feedback), inside the Node.js Backstage backend API, and inside the GitOps CI/CD pre-commit hook. Highlights that zero logic is duplicated between frontend and backend, guaranteeing absolute zero drift and sub-millisecond validation everywhere. Ultra-clean vector schematic, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart TB
+    subgraph SOT ["1. Single Source of Truth Policy Bundle"]
+        WASM["📦 <b>policy.wasm (140 KB)</b><br/><i>Compiled from Authoritative Rego Governance</i>"]
+    end
+
+    subgraph RUNTIMES ["2. Concurrent Multi-Tier In-Process Execution (Zero Drift)"]
+        subgraph FRONTEND ["Client-Side Browser Runtime"]
+            BROWSER["💻 <b>Web Browser (Chrome / Firefox)</b><br/>• As-you-type form validation<br/>• Zero server network requests<br/>• &lt; 0.2ms keystroke check"]
+        end
+
+        subgraph BACKEND ["Server-Side API Runtime"]
+            NODE["🟢 <b>Backstage Backend (Node.js)</b><br/>• In-memory <code>opa-wasm</code> execution<br/>• Cryptographic token binding<br/>• &lt; 0.4ms API validation"]
+        end
+
+        subgraph CICD ["GitOps CI/CD Runtime"]
+            CI["⚙️ <b>GitOps Pre-Commit Linter</b><br/>• Evaluates pull requests<br/>• Blocks non-compliant commits<br/>• 10,000 checks / second"]
+        end
+    end
+
+    subgraph GUARANTEE ["3. The Symmetry Guarantee"]
+        SYM["🎯 <b>100% Deterministic Policy Symmetry</b><br/><i>What the developer sees in the UI is identical to what CI/CD and production enforce!</i>"]
+    end
+
+    WASM ==> BROWSER & NODE & CI
+    BROWSER & NODE & CI ==> SYM
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef sym fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#ecfdf5;
+    class SYM sym;

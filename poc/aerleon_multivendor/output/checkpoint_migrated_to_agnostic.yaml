@@ -1,0 +1,48 @@
+policy:
+  header:
+    target: multi_platform
+    name: Corporate_Core_Package_Network
+    comment: Imported and converted from Check Point Management API
+  terms:
+  - name: billing-to-payment-api
+    source:
+    - grp_billing_cluster
+    destination:
+    - vip_payment_prod
+    service:
+    - svc_https_443
+    action: accept
+    logging: log
+    comment: Allow Billing services to trigger Payment processing
+  - name: workload-authentication-access
+    source:
+    - grp_billing_cluster
+    - vip_payment_prod
+    destination:
+    - net_corp_auth_eu
+    service:
+    - svc_ldaps_636
+    action: accept
+    logging: log
+    comment: Domain authentication for microservices
+  - name: secops-telemetry-scrape
+    source:
+    - net_secops_telemetry
+    destination:
+    - grp_billing_cluster
+    - vip_payment_prod
+    service:
+    - svc_prom_node_9100
+    action: accept
+    logging: log
+    comment: Prometheus telemetry scraping
+  - name: cleanup-rule
+    source:
+    - Any
+    destination:
+    - Any
+    service:
+    - Any
+    action: drop
+    logging: log
+    comment: Explicit Drop Default

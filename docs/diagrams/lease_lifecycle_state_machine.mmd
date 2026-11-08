@@ -1,0 +1,30 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: Zero-Trust Ephemeral Lease Lifecycle State Machine
+%% SVG COMPILER: mmdc -i lease_lifecycle_state_machine.mmd -o ../assets/lease_lifecycle_state_machine.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech software state machine diagram showing the Zero-Trust Ephemeral Lease Lifecycle. Dark mode with glowing emerald green, cyan, amber, and purple states. Shows the progressive state transitions: 1. REQUESTED (Submitted in Backstage), 2. OPA_APPROVED (Sub-millisecond Wasm verdict), 3. PROVISIONING (Aerleon multi-vendor push), 4. ACTIVE (Rule live on hardware), 5. SUNSET_SCHEDULED (30-day grace period on policy change), 6. SAFETY_HOLD_ACTIVE_TRAFFIC (Circuit breaker freeze on active flow detection), and 7. DECOMMISSIONED (Clean removal across fleet). Ultra-crisp vector state machine graph, 16:9 aspect ratio."
+%% ==============================================================================
+
+stateDiagram-v2
+    [*] --> REQUESTED: Developer Submits in Backstage
+    REQUESTED --> OPA_EVALUATED: Pre-Flight Check
+    
+    OPA_EVALUATED --> REJECTED: Hard Guardrail Violation
+    OPA_EVALUATED --> PENDING_GOVERNANCE: Unclassified Intent
+    PENDING_GOVERNANCE --> APPROVED: SecOps Pilot / Rego PR Merged
+    
+    OPA_EVALUATED --> APPROVED: Pre-Approved Intent
+    APPROVED --> PROVISIONING: Batfish Passed -> Aerleon Compile
+    
+    PROVISIONING --> ACTIVE: Pushed to SONiC & Firewalls
+    
+    ACTIVE --> RENEWED: 1-Click Owner Renewal (TTL Reset)
+    RENEWED --> ACTIVE
+    
+    ACTIVE --> SUNSET_SCHEDULED: Policy Refinement / Lease Expiry
+    SUNSET_SCHEDULED --> SAFETY_HOLD_ACTIVE_TRAFFIC: Circuit Breaker Trips (Traffic > 0)
+    SAFETY_HOLD_ACTIVE_TRAFFIC --> ACTIVE: Manager Exception Granted
+    
+    SUNSET_SCHEDULED --> DECOMMISSIONED: Zero Traffic -> Auto-Pruned
+    SAFETY_HOLD_ACTIVE_TRAFFIC --> DECOMMISSIONED: SecOps Confirms Prune
+    
+    DECOMMISSIONED --> [*]

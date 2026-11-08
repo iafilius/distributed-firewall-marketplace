@@ -1,0 +1,80 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: Illumio PCE Integration, Nautobot SSoT & Telemetry Feedback Architecture
+%% SVG COMPILER: mmdc -i illumio_nautobot_sync_and_telemetry_architecture.mmd -o ../assets/illumio_nautobot_sync_and_telemetry_architecture.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech enterprise software architecture diagram showing Nautobot as the Master Single Source of Truth (SSoT) orchestrating Illumio Policy Compute Engine (PCE) for host microsegmentation. Dark mode background with glowing neon cyan, emerald green, and amber nodes. On the top, Nautobot IPAM and Workload Tag database pushes 4D RAEL labels (Role, App, Env, Location) via webhook. On the left, the Marketplace Lease Compiler compiles declarative intents directly into Illumio REST APIs. In the center, Illumio PCE distributes rules to Windows Server WFP, Linux nftables, and AWS/Azure EC2 instances. On the right, real-time Illumination flow telemetry feeds back into Nautobot and Developer Portal Marketplace IDP for novel connectivity discovery and zombie rule pruning. Crisp vector tech schematic, enterprise typography, zero clutter, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart TD
+    subgraph NAUTOBOT_SSOT ["1. Nautobot Master Single Source of Truth (SSoT)"]
+        direction TB
+        NB_INV["🖥️ <b>Enterprise Workload Inventory</b><br/>• VMs, Bare-Metal, AWS EC2, Azure VMs<br/>• IPAM: Subnets, Interfaces, FQDNs"]
+        NB_TAGS["🏷️ <b>Authoritative Intent Tags (RAEL)</b><br/>• Role: <code>worker</code>, App: <code>billing</code><br/>• Env: <code>prod</code>, Loc: <code>ams-dc01</code>"]
+        NB_INV ==> NB_TAGS
+    end
+
+    subgraph SYNC_PIPELINE ["2. Event-Driven SSoT Sync Pipeline"]
+        direction TB
+        WH_EVENT["⚡ <b>Near-Real-Time Webhook / Celery</b><br/><i>(Triggers on workload/tag changes)</i>"]
+        RECON_JOB["🔄 <b>Nightly Cryptographic Reconciler</b><br/><i>(Repairs out-of-band GUI drift)</i>"]
+        WH_EVENT --- RECON_JOB
+    end
+
+    subgraph MARKETPLACE_TIER ["3. Self-Service Marketplace & Intent Compilation"]
+        direction TB
+        developer_portal_PORTAL["🛍️ <b>Developer Portal Marketplace (Backstage) IDP / ServiceNow</b><br/>• 1-Click Service Subscription Lease"]
+        OPA_WASM["🛡️ <b>In-Process OPA Wasm Engine</b><br/>• Instant pre-flight validation (<1ms)"]
+        PCE_DRIVER["🚀 <b>Direct Illumio REST Driver</b><br/>• Translates Lease to Scoped RuleSets"]
+
+        developer_portal_PORTAL ==> OPA_WASM
+        OPA_WASM ==> PCE_DRIVER
+    end
+
+    subgraph ILLUMIO_CONTROLLER ["4. Illumio Core Policy Compute Engine (PCE)"]
+        direction TB
+        PCE_API["⚙️ <b>PCE REST API Controller</b><br/><code>/sec_policy/draft/rule_sets</code>"]
+        RAEL_MAP["🗂️ <b>4-Dimensional RAEL Label Database</b><br/>• Role | Application | Environment | Location"]
+        ILLUM_ENGINE["👁️ <b>Illumination Flow Telemetry Engine</b><br/>• Active socket connection auditing"]
+
+        PCE_API ==> RAEL_MAP
+        RAEL_MAP ==> ILLUM_ENGINE
+    end
+
+    subgraph HOST_ENFORCEMENT ["5. Multi-OS Host Enforcement Fleet (VENs)"]
+        direction TB
+        WIN_WFP["🪟 <b>Windows Server (2016–2025)</b><br/>• Native Windows Filtering Platform (WFP)"]
+        LNX_NFT["🐧 <b>Bare-Metal Linux Workloads</b><br/>• In-Kernel nftables / ipset filtering"]
+        CLOUD_VMS["☁️ <b>AWS EC2 & Azure Cloud VMs</b><br/>• Cross-Cloud OS Parity (Amazon Linux/RHEL)"]
+    end
+
+    subgraph CLOSED_LOOP ["6. Closed-Loop Telemetry Feedback Engine"]
+        direction TB
+        NOVEL_CONN["🔍 <b>Novel Flow Discovery</b><br/><i>(Proposes 1-click leases in Developer Portal Marketplace)</i>"]
+        CANARY_VERIFY["✅ <b>Active Canary Probing</b><br/><i>(Proves packet delivery in 300s)</i>"]
+        ZOMBIE_PRUNE["🧹 <b>Zombie Lease Pruning</b><br/><i>(Prunes rules unused for 30 days)</i>"]
+    end
+
+    %% Inter-subgraph relationships
+    NB_TAGS ==>|"Push RAEL Labels (<5s)"| WH_EVENT
+    WH_EVENT ==>|"PUT /workloads/{id}"| PCE_API
+    PCE_DRIVER ==>|"Commit & Provision RuleSets"| PCE_API
+
+    PCE_API ==>|"Kernel Policy Push"| WIN_WFP
+    PCE_API ==>|"Kernel Policy Push"| LNX_NFT
+    PCE_API ==>|"Kernel Policy Push"| CLOUD_VMS
+
+    WIN_WFP -.->|"Socket Flow Telemetry"| ILLUM_ENGINE
+    LNX_NFT -.->|"Socket Flow Telemetry"| ILLUM_ENGINE
+    CLOUD_VMS -.->|"Socket Flow Telemetry"| ILLUM_ENGINE
+
+    ILLUM_ENGINE ==>|"Flow Ingestion Stream"| CLOSED_LOOP
+    CLOSED_LOOP -.->|"Automated Lease Proposals"| developer_portal_PORTAL
+    CLOSED_LOOP -.->|"Audit Telemetry & Dormancy"| NB_INV
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef nautobot fill:#0f172a,stroke:#06b6d4,stroke-width:2px,color:#f8fafc;
+    classDef illumio fill:#0f172a,stroke:#f59e0b,stroke-width:2px,color:#f8fafc;
+    classDef telemetry fill:#0f172a,stroke:#10b981,stroke-width:2px,color:#f8fafc;
+
+    class NB_INV,NB_TAGS nautobot;
+    class PCE_API,RAEL_MAP,ILLUM_ENGINE illumio;
+    class NOVEL_CONN,CANARY_VERIFY,ZOMBIE_PRUNE telemetry;

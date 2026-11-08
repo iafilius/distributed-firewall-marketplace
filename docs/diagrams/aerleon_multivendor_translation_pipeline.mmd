@@ -1,0 +1,21 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#1e293b', 'primaryTextColor': '#f8fafc', 'primaryBorderColor': '#3b82f6', 'lineColor': '#60a5fa', 'secondaryColor': '#0f172a'}}}%%
+flowchart LR
+    subgraph INTENT_IN ["1. Single Policy Intent (YAML)"]
+        YML["📄 <b>Declarative Rule Intent</b><br/>• Src: @PAYMENT_APP<br/>• Dst: @ORACLE_DB<br/>• Port: 1521 (TCP)<br/>• Action: ACCEPT"]
+    end
+    subgraph COMPILER ["2. Aerleon Compiler Engine"]
+        OPT["⚡ <b>Optimization Engine</b><br/>• CIDR deduplication<br/>• Port range consolidation<br/>• Target dialect translation"]
+    end
+    subgraph VENDORS ["3. Generated Native Dialects"]
+        NSXT_OUT["🔒 <b>VMware NSX-T</b><br/><code>/policy/api/v1/infra/domains/...</code>"]
+        CP_OUT["🛡️ <b>Check Point</b><br/><code>mgmt_cli add access-rule ...</code>"]
+        PA_OUT["🛡️ <b>Palo Alto</b><br/><code>&lt;security&gt;&lt;rules&gt;...&lt;/rules&gt;</code>"]
+        AWS_OUT["☁️ <b>AWS VPC</b><br/><code>AuthorizeSecurityGroupIngress</code>"]
+        AZ_OUT["☁️ <b>Azure NSG</b><br/><code>Microsoft.Network/networkSecurityGroups</code>"]
+    end
+    YML ==> OPT
+    OPT ==> NSXT_OUT & CP_OUT & PA_OUT & AWS_OUT & AZ_OUT
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef highlight fill:#0f172a,stroke:#10b981,stroke-width:2px,color:#f8fafc;
+    class OPT,NSXT_OUT,AWS_OUT,AZ_OUT highlight;

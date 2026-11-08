@@ -1,0 +1,26 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: Commercial Solutions vs Composable Architecture Landscape Matrix
+%% SVG COMPILER: mmdc -i commercial_vs_composable_matrix.mmd -o ../assets/commercial_vs_composable_matrix.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech enterprise landscape matrix comparing Distributed Firewall Solutions. Dark mode with vibrant emerald green, cyan, amber, and purple quadrant cards. Four comparison quadrants: 1. Legacy Firewall Aggregators (Tufin, AlgoSec, FireMon) labeled Heavy & Expensive, 2. Host Microsegmentation Overlays (Illumio, GuardiCore) labeled High Agent Overhead, 3. Fabric SDN Digital Twins (Juniper Apstra, Forward Networks) labeled Proprietary Fabric, 4. The Modern Composable Open-Source Solution (Backstage Developer Portal Marketplace + OPA Wasm + Aerleon + Batfish + Dell SONiC) highlighted in glowing emerald green with Zero Licensing Costs, Sub-Millisecond Speed, and GitOps SSoT. Crisp vector infographic, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart TB
+    subgraph QUADRANT_1 ["🏛️ 1. Legacy Firewall Aggregators (Tufin, AlgoSec, FireMon)"]
+        Q1["• High 6-7 figure licensing costs<br/>• Slow 5-15 minute sync cycles<br/>• Read-only audit focus with weak automated push"]
+    end
+
+    subgraph QUADRANT_2 ["🛡️ 2. Host Microsegmentation Overlays (Illumio, GuardiCore)"]
+        Q2["• Proprietary agent required on every OS/host<br/>• Kernel driver upgrade crashes & memory overhead<br/>• Blind to bare-metal switches & mainframes"]
+    end
+
+    subgraph QUADRANT_3 ["🌐 3. Fabric SDN Controllers (Juniper Apstra, Forward Networks)"]
+        Q3["• Excellent mathematical verification<br/>• Heavy proprietary vendor lock-in<br/>• Requires total replacement of network operations tooling"]
+    end
+
+    subgraph QUADRANT_4 ["🚀 4. Composable Open-Source Architecture (Developer Portal Marketplace + OPA + Aerleon + Batfish + Dell SONiC)"]
+        Q4["<b>✅ WINNER: Best-in-Class Enterprise Solution</b><br/>• 100% Open-Source with Zero License Fees<br/>• Sub-millisecond &lt;0.5ms OPA Wasm decisions<br/>• Universal support for 8+ vendors (Dell SONiC, Check Point, AWS, Azure)<br/>• GitOps Immutable SSoT with Point-in-Time Event Replay"]
+    end
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef winner fill:#064e3b,stroke:#10b981,stroke-width:3px,color:#ecfdf5;
+    class QUADRANT_4 winner;

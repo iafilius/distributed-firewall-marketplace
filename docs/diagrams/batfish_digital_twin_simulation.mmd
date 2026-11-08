@@ -1,0 +1,26 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#1e293b', 'primaryTextColor': '#f8fafc', 'primaryBorderColor': '#3b82f6', 'lineColor': '#60a5fa', 'secondaryColor': '#0f172a'}}}%%
+flowchart LR
+    subgraph INPUT ["1. Ingestion"]
+        LIVE_CFG["🗄️ <b>Live Device Configs</b><br/>• NSX-T, Check Point, Palo Alto"]
+        DELTA_P["📄 <b>Proposed Delta Policy</b><br/>• New App Connection"]
+    end
+    subgraph BATFISH_CORE ["2. Batfish In-Memory AST Simulation"]
+        AST["🦇 <b>Abstract Syntax Tree Engine</b><br/>• Route Propagation<br/>• ACL Matrix Reachability"]
+        ASSERT1["✅ <b>Reachability Proven</b>"]
+        ASSERT2["🔍 <b>Shadow Rule Detection</b>"]
+        ASSERT3["🛡️ <b>Zero-Trust Compliance Check</b>"]
+    end
+    subgraph OUTPUT ["3. Actionable Verdict"]
+        PASS["🟢 <b>Approved for CI/CD Merge</b>"]
+        FAIL["🔴 <b>Blocked (Violation / Shadow Error)</b>"]
+    end
+    INPUT ==> AST
+    AST --> ASSERT1 & ASSERT2 & ASSERT3
+    ASSERT1 & ASSERT2 & ASSERT3 ==> PASS
+    ASSERT2 -.->|"Conflict Found"| FAIL
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef success fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#f8fafc;
+    classDef danger fill:#450a0a,stroke:#ef4444,stroke-width:2px,color:#f8fafc;
+    class PASS,ASSERT1 success;
+    class FAIL danger;

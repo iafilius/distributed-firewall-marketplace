@@ -1,0 +1,26 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: Backstage ("Developer Portal Marketplace") Developer Marketplace Architecture
+%% SVG COMPILER: mmdc -i backstage_developer_marketplace.mmd -o ../assets/backstage_developer_marketplace.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern enterprise software architecture diagram of the Self-Service Developer Marketplace in Spotify Backstage (named Developer Portal Marketplace). Dark mode with vibrant emerald green, cyan, and deep purple accents. Shows a developer UI on the left selecting App-to-App connections (AP_BILLING to AP_PAYMENT) with ephemeral TTL leases. The center shows the in-process OPA WebAssembly (Wasm) sub-millisecond guardrail engine and Two-Tier Path Solver. The right shows automated provisioning into multi-cloud firewalls and Dell Enterprise SONiC switches with zero IP or hardware exposure. Ultra-clean vector architecture diagram, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart LR
+    subgraph BACKSTAGE_UI ["1. Developer Experience Layer (Spotify Backstage)"]
+        UI["💻 Developer Portal Marketplace UI Form<br/>• Select App: AP_BILLING<br/>• Select Target: AP_PAYMENT<br/>• Ephemeral Lease: 30 Days"]
+    end
+
+    subgraph IN_PROCESS_CORE ["2. In-Process Developer Portal Marketplace Core Engine"]
+        WASM["⚡ OPA WebAssembly Engine<br/><i>(Sub-millisecond &lt;0.5ms evaluation)</i>"]
+        SOLVER["🗺️ Two-Tier Path Solver<br/><i>(Resolves Traversed Transit Nodes)</i>"]
+        UI -->|Instant Check| WASM
+        WASM -->|Approved Intent| SOLVER
+    end
+
+    subgraph PROVISIONING ["3. Automated Zero-IP Hardware Provisioning"]
+        CLOUD["☁️ Multi-Cloud Firewalls<br/><i>(AWS Network FW, Azure NSG)</i>"]
+        ONPREM["⚡ Dell Enterprise SONiC<br/><i>(Spine-Leaf Clos Datacenter)</i>"]
+        LEGACY["🛡️ Check Point & NSX-T<br/><i>(Perimeter Gateways & DFW)</i>"]
+        SOLVER ==> CLOUD & ONPREM & LEGACY
+    end
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;

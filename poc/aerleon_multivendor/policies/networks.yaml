@@ -1,0 +1,52 @@
+# Platform-Agnostic Network Definitions (Aerleon Compatible)
+networks:
+  AP_BILLING_WEB:
+    values:
+      - 203.0.113.10/32
+      - 203.0.113.11/32
+    comment: "AWS Production Billing Web Frontend Microservices"
+
+  AP_BILLING_DB:
+    values:
+      - 10.100.2.10/32
+    comment: "AWS Aurora MySQL Database Cluster"
+
+  AP_PAYMENT_WEB:
+    values:
+      - 10.200.1.50/32
+    comment: "Azure PCI Payment Processing Web Gateway"
+
+  AP_PAYMENT_DB:
+    values:
+      - 10.200.2.50/32
+    comment: "Azure SQL Managed Instance (Encrypted Cardholder Data)"
+
+  SAP_ERP_APP:
+    values:
+      - 10.60.1.50/32
+    comment: "Private Cloud VMware SAP S/4HANA Application Servers"
+
+  SAP_ERP_DB:
+    values:
+      - 198.51.200.10/32
+    comment: "Private Cloud PostgreSQL / HANA Database Cluster"
+
+  CORP_AUTH_SERVERS:
+    values:
+      - 10.50.0.0/24
+    comment: "Corporate Active Directory / Kerberos Authentication Cluster"
+
+  SEC_MGMT_MONITORING:
+    values:
+      - 172.16.10.0/24
+    comment: "Centralized Prometheus, Wazuh & SIEM Telemetry Scrapers"
+
+  US_LEGACY_MAINFRAME:
+    values:
+      - 192.168.100.50/32
+    comment: "US East Legacy IBM z16 Mainframe & DB2 Financial Core"
+
+  PUBLIC_INTERNET:
+    values:
+      - 0.0.0.0/0
+    comment: "All external public destinations"

@@ -1,0 +1,39 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: Synthetic Canary Prober & Self-Service Path Debugger ("Test My Connection")
+%% SVG COMPILER: mmdc -i canary_probing_and_diagnostics.mmd -o ../assets/canary_probing_and_diagnostics.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech software architecture diagram of the Synthetic Canary Probing and Self-Service Diagnostic Debugger in Spotify Backstage. Dark mode with glowing emerald green, cyan, and gold laser tracer beams. Shows a developer clicking 'Test My Connection' in the Backstage UI. The Go Prober Daemon dispatches active TCP/UDP synthetic probes through every transit hop (AWS Security Group -> Transit Gateway -> Check Point Perimeter Firewall -> Dell SONiC Leaf Switch -> Target Application DB), measuring sub-millisecond hop latencies and displaying a green hop-by-hop verification path report in Backstage. Ultra-clean vector schematic, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart LR
+    subgraph BACKSTAGE_UI ["1. Developer Diagnostics Portal"]
+        CLICK["🖱️ Developer clicks:<br/><b>'Test My Connection'</b><br/><i>(AP_BILLING -> AP_ORACLE)</i>"]
+    end
+
+    subgraph PROBER_DAEMON ["2. Synthetic Canary Prober (Go)"]
+        PROBE["🚀 Go Prober Daemon<br/><i>(Dispatches TCP SYN & ICMP probes)</i>"]
+        CLICK --> PROBE
+    end
+
+    subgraph HOP_VERIFICATION ["3. Hop-by-Hop Multi-Vendor Path Verification"]
+        H1["☁️ Hop 1: AWS SG<br/><b>[PASS - 0.4ms]</b>"]
+        H2["🌐 Hop 2: AWS TGW<br/><b>[PASS - 1.2ms]</b>"]
+        H3["🛡️ Hop 3: Check Point FW<br/><b>[PASS - 0.8ms]</b>"]
+        H4["⚡ Hop 4: Dell SONiC Leaf<br/><b>[PASS - 0.2ms]</b>"]
+        H5["🏛️ Hop 5: Target Database<br/><b>[CONNECTED - 200 OK]</b>"]
+        
+        PROBE ==> H1 --> H2 --> H3 --> H4 --> H5
+    end
+
+    subgraph REPORT ["4. Live Backstage Diagnostic Report"]
+        REP["📊 Visual Hop Map + SLA Latency (2.6ms total)<br/><b>Status: HEALTHY & ACTIVE</b>"]
+        H5 ==> REP
+    end
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef pass fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#ecfdf5;
+    class H1 pass;
+    class H2 pass;
+    class H3 pass;
+    class H4 pass;
+    class H5 pass;
+    class REP pass;

@@ -1,0 +1,93 @@
+{
+  "resource_type": "SecurityPolicy",
+  "id": "corporate-core-package-network",
+  "display_name": "DFW Policy - Corporate_Core_Package_Network",
+  "category": "Application",
+  "stateful": true,
+  "tcp_strict": true,
+  "locked": false,
+  "comments": "Automated Policy generated from Agnostic Marketplace State",
+  "rules": [
+    {
+      "id": "billing-to-payment-api",
+      "display_name": "Billing_To_Payment_API",
+      "sequence_number": 10,
+      "source_groups": [
+        "203.0.113.10/32",
+        "203.0.113.11/32"
+      ],
+      "destination_groups": [
+        "10.200.5.50/32"
+      ],
+      "services": [
+        "/policy/api/v1/infra/services/svc_https_443"
+      ],
+      "action": "ALLOW",
+      "logged": true,
+      "direction": "IN_OUT",
+      "ip_protocol": "IPV4_IPV6",
+      "notes": "Allow Billing services to trigger Payment processing"
+    },
+    {
+      "id": "workload-authentication-access",
+      "display_name": "Workload_Authentication_Access",
+      "sequence_number": 20,
+      "source_groups": [
+        "203.0.113.10/32",
+        "203.0.113.11/32",
+        "10.200.5.50/32"
+      ],
+      "destination_groups": [
+        "10.50.0.0/24"
+      ],
+      "services": [
+        "/policy/api/v1/infra/services/svc_ldaps_636"
+      ],
+      "action": "ALLOW",
+      "logged": true,
+      "direction": "IN_OUT",
+      "ip_protocol": "IPV4_IPV6",
+      "notes": "Domain authentication for microservices"
+    },
+    {
+      "id": "secops-telemetry-scrape",
+      "display_name": "SecOps_Telemetry_Scrape",
+      "sequence_number": 30,
+      "source_groups": [
+        "172.16.10.0/24"
+      ],
+      "destination_groups": [
+        "203.0.113.10/32",
+        "203.0.113.11/32",
+        "10.200.5.50/32"
+      ],
+      "services": [
+        "/policy/api/v1/infra/services/svc_prom_node_9100"
+      ],
+      "action": "ALLOW",
+      "logged": true,
+      "direction": "IN_OUT",
+      "ip_protocol": "IPV4_IPV6",
+      "notes": "Prometheus telemetry scraping"
+    },
+    {
+      "id": "cleanup-rule",
+      "display_name": "Cleanup_Rule",
+      "sequence_number": 40,
+      "source_groups": [
+        "ANY"
+      ],
+      "destination_groups": [
+        "ANY"
+      ],
+      "services": [
+        "ANY"
+      ],
+      "action": "DROP",
+      "logged": true,
+      "direction": "IN_OUT",
+      "ip_protocol": "IPV4_IPV6",
+      "notes": "Explicit Drop Default"
+    }
+  ]
+}

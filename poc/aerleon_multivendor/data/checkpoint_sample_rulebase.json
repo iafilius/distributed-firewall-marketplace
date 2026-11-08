@@ -1,0 +1,108 @@
+{
+  "uid": "673f8b0e-128a-4d2c-b17a-9a99f19388c2",
+  "name": "Corporate_Core_Package Network",
+  "type": "access-rulebase",
+  "objects": {
+    "hosts": [
+      {
+        "name": "srv_billing_app01",
+        "ipv4-address": "203.0.113.10",
+        "comments": "Billing Application Worker 1"
+      },
+      {
+        "name": "srv_billing_app02",
+        "ipv4-address": "203.0.113.11",
+        "comments": "Billing Application Worker 2"
+      },
+      {
+        "name": "vip_payment_prod",
+        "ipv4-address": "10.200.5.50",
+        "comments": "Payment Service Virtual IP"
+      }
+    ],
+    "networks": [
+      {
+        "name": "net_corp_auth_eu",
+        "subnet4": "10.50.0.0",
+        "mask-length4": 24,
+        "comments": "Authentication Services Subnet"
+      },
+      {
+        "name": "net_secops_telemetry",
+        "subnet4": "172.16.10.0",
+        "mask-length4": 24,
+        "comments": "SecOps Monitoring Subnet"
+      }
+    ],
+    "groups": [
+      {
+        "name": "grp_billing_cluster",
+        "members": ["srv_billing_app01", "srv_billing_app02"],
+        "comments": "Billing Application Cluster"
+      }
+    ],
+    "services-tcp": [
+      {
+        "name": "svc_https_443",
+        "port": "443",
+        "comments": "Standard HTTPS"
+      },
+      {
+        "name": "svc_ldaps_636",
+        "port": "636",
+        "comments": "Secure Directory LDAP"
+      },
+      {
+        "name": "svc_prom_node_9100",
+        "port": "9100",
+        "comments": "Prometheus Node Exporter"
+      }
+    ]
+  },
+  "rulebase": [
+    {
+      "rule-number": 1,
+      "name": "Billing_To_Payment_API",
+      "enabled": true,
+      "source": ["grp_billing_cluster"],
+      "destination": ["vip_payment_prod"],
+      "service": ["svc_https_443"],
+      "action": "Accept",
+      "track": { "type": "Log" },
+      "comments": "Allow Billing services to trigger Payment processing"
+    },
+    {
+      "rule-number": 2,
+      "name": "Workload_Authentication_Access",
+      "enabled": true,
+      "source": ["grp_billing_cluster", "vip_payment_prod"],
+      "destination": ["net_corp_auth_eu"],
+      "service": ["svc_ldaps_636"],
+      "action": "Accept",
+      "track": { "type": "Log" },
+      "comments": "Domain authentication for microservices"
+    },
+    {
+      "rule-number": 3,
+      "name": "SecOps_Telemetry_Scrape",
+      "enabled": true,
+      "source": ["net_secops_telemetry"],
+      "destination": ["grp_billing_cluster", "vip_payment_prod"],
+      "service": ["svc_prom_node_9100"],
+      "action": "Accept",
+      "track": { "type": "Log" },
+      "comments": "Prometheus telemetry scraping"
+    },
+    {
+      "rule-number": 4,
+      "name": "Cleanup_Rule",
+      "enabled": true,
+      "source": ["Any"],
+      "destination": ["Any"],
+      "service": ["Any"],
+      "action": "Drop",
+      "track": { "type": "Log" },
+      "comments": "Explicit Drop Default"
+    }
+  ]
+}
