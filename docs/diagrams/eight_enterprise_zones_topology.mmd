@@ -1,0 +1,31 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: Eight Enterprise Security Zones & Microsegmentation Fabric
+%% SVG COMPILER: mmdc -i eight_enterprise_zones_topology.mmd -o ../assets/eight_enterprise_zones_topology.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech enterprise network security topology diagram showing the 8 Enterprise Security Zones and Microsegmentation Fabric. Dark mode theme with glowing neon cyan, emerald green, and amber security boundary rings. Shows 8 distinct zones: 1. Internet DMZ, 2. Web Tier, 3. App Tier, 4. Core SAP & Database DC, 5. PCI-DSS Cardholder Enclave (strictly isolated with red laser shield), 6. AWS & Azure Cloud Enclaves, 7. Partner B2B Extranet, 8. Developer Sandbox. Shows distributed enforcement points (Dell Enterprise SONiC switches and Check Point firewalls) inspecting East-West and North-South traffic. Crisp vector-style tech schematic, zero clutter, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart TB
+    subgraph PERIMETER ["🌐 North-South Ingress & Perimeter"]
+        INTERNET["🌍 Public Internet"] --> DMZ["🛡️ Zone 1: Internet DMZ<br/><i>(WAF, Ingress Load Balancers)</i>"]
+        EXTRANET["🏢 Zone 7: Partner B2B Extranet<br/><i>(IPsec VPN, Mutual TLS)</i>"]
+    end
+
+    subgraph CORE_NETWORK ["⚡ Internal Enterprise Zones (Dell SONiC Spine-Leaf Fabric)"]
+        DMZ --> WEB["💻 Zone 2: Web / Frontend Tier<br/><i>(Kubernetes Ingress Pods)</i>"]
+        WEB --> APP["⚙️ Zone 3: Application Core Tier<br/><i>(Business Logic Microservices)</i>"]
+        APP --> SAP_DC["🏛️ Zone 4: Core SAP & DB Datacenter<br/><i>(Oracle, SAP HANA, Mainframe)</i>"]
+    end
+
+    subgraph RESTRICTED ["🔒 High-Security & Isolated Enclaves"]
+        APP -.->|Strict Dual Approval| PCI["💳 Zone 5: PCI-DSS Enclave<br/><i>(Cardholder Data, HSMs, Zero Internet)</i>"]
+        SANDBOX["🧪 Zone 8: Developer Sandbox<br/><i>(100% Isolated, Auto-Pruned TTL)</i>"]
+    end
+
+    subgraph MULTI_CLOUD ["☁️ Multi-Cloud VPC/VNet Extensions"]
+        APP <--> CLOUD["☁️ Zone 6: AWS & Azure Cloud Enclaves<br/><i>(Transit Gateway, ExpressRoute, DirectConnect)</i>"]
+    end
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef isolated fill:#450a0a,stroke:#ef4444,stroke-width:2px,color:#fecaca;
+    class PCI isolated;
+    class SANDBOX isolated;

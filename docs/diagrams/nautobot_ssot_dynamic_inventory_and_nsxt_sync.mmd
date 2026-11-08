@@ -1,0 +1,43 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: Nautobot SSoT Dynamic Inventory & NSX-T GitOps Sync Architecture
+%% SVG COMPILER: mmdc -i nautobot_ssot_dynamic_inventory_and_nsxt_sync.mmd -o ../assets/nautobot_ssot_dynamic_inventory_and_nsxt_sync.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech enterprise software architecture diagram showing Nautobot as the Single Source of Truth (SSoT) orchestrating Dynamic Groups, Aerleon compilation, Batfish digital twin validation, and automated NSX-T Distributed Firewall synchronization. Dark mode background with glowing neon cyan, emerald green, and amber nodes. On the left, Nautobot IPAM and VM tag database groups workloads dynamically. In the center, Aerleon compiles YAML intent into scoped NSX-T JSON while Batfish simulates reachability. On the right, NSX-T Policy API pushes scoped rules into ESXi hypervisors in real-time as new VMs are tagged. Ultra-crisp vector schematic, enterprise typography, zero clutter, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart TD
+    subgraph NAUTOBOT_SSOT ["1. Nautobot Single Source of Truth & Inventory"]
+        direction TB
+        VM_DB["🖥️ <b>Workload Metadata: db-prod-01</b><br/>• IP: <code>10.100.30.50</code><br/>• Tags: <code>role=database, env=prod, pci=true</code>"]
+        DYN_GROUP["🏷️ <b>Dynamic Group: SG_BILLING_DB_SERVERS</b><br/>• Filter: <code>tags__name__in=['role:db', 'app:billing']</code>"]
+        DYN_GROUP ==> VM_DB
+    end
+
+    subgraph GITOPS_PIPELINE ["2. Declarative GitOps & Verification Pipeline"]
+        direction TB
+        EXPORT["📤 <b>GraphQL / REST Metadata Export</b><br/><i>(Extracts dynamic IP sets & SG bindings)</i>"]
+        AERLEON_COMPILER["🔥 <b>Aerleon Intent Compiler</b><br/>• Header: <code>securitygroup SG_BILLING_DB_SERVERS</code><br/>• Output: Scoped NSX-T Policy JSON"]
+        BATFISH_TWIN["🦇 <b>Batfish Digital Twin Validation</b><br/>• Mathematical AST verification<br/>• Proves zero route leaks / shadow rules"]
+
+        EXPORT ==> AERLEON_COMPILER
+        AERLEON_COMPILER ==> BATFISH_TWIN
+    end
+
+    subgraph NSXT_PLATFORM ["3. NSX-T Distributed Controller & Hypervisors"]
+        direction TB
+        NSX_MGR["⚙️ <b>NSX-T Policy Manager API</b><br/><code>/infra/domains/default/security-policies</code>"]
+        VCENTER_SYNC["🔄 <b>vCenter Dynamic Inventory Sync</b><br/><i>(Maps VM tags to NSGroups in <2s)</i>"]
+        ESXI_VSIP["⚡ <b>ESXi In-Kernel vsip Module</b><br/><i>(Line-rate vNIC micro-segmentation)</i>"]
+
+        BATFISH_TWIN ==>|"Validated Scoped JSON"| NSX_MGR
+        VCENTER_SYNC ==> NSX_MGR
+        NSX_MGR ==>|"Selective Push to vNICs"| ESXI_VSIP
+    end
+
+    NAUTOBOT_SSOT ==> GITOPS_PIPELINE
+    DYN_GROUP -.->|"Tag Schema & Membership"| VCENTER_SYNC
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef highlight fill:#0f172a,stroke:#10b981,stroke-width:2px,color:#f8fafc;
+    classDef batfish fill:#0f172a,stroke:#f59e0b,stroke-width:2px,color:#f8fafc;
+    class DYN_GROUP,ESXI_VSIP highlight;
+    class BATFISH_TWIN batfish;

@@ -1,0 +1,40 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: NSX-T In-Kernel vNIC Filter & Line-Rate East-West Datapath
+%% SVG COMPILER: mmdc -i nsxt_vnic_filter_and_kernel_datapath.mmd -o ../assets/nsxt_vnic_filter_and_kernel_datapath.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech enterprise software architecture diagram showing VMware ESXi In-Kernel Distributed Firewall (vsip) vNIC packet inspection. Dark mode background with glowing neon cyan, electric blue, and purple circuit traces. Shows two virtual machines (Web Frontend VM and Database VM) running on the same ESXi host. Each VM connects its vNIC directly to an in-kernel dvFilter slot where microsecond stateful inspection occurs before entering the Virtual Distributed Switch. Flow is illuminated with glowing data packets. Ultra-clean vector schematic, enterprise typography, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart TB
+    subgraph ESXI_HOST ["ESXi Hypervisor Transport Node (Kernel Space - vsip engine)"]
+        direction TB
+
+        subgraph VM_WEB ["🖥️ Virtual Machine: Web-Frontend-01"]
+            APP_WEB["Web Application<br/>(Nginx / Node.js)"]
+            VNIC_WEB["Virtual NIC 0<br/><code>[eth0: 10.100.10.25]</code>"]
+            APP_WEB <--> VNIC_WEB
+        end
+
+        subgraph VM_DB ["🗄️ Virtual Machine: DB-Postgres-01"]
+            APP_DB["PostgreSQL Database<br/><code>[Port TCP/5432]</code>"]
+            VNIC_DB["Virtual NIC 0<br/><code>[eth0: 10.100.20.50]</code>"]
+            APP_DB <--> VNIC_DB
+        end
+
+        subgraph KERNEL_IOCHAIN ["⚡ dvFilter IOChain Kernel Stateful Inspection Hooks"]
+            FILTER_WEB["vNIC Filter Slot (Web)<br/>━━━━━━━━━━━━━━━━━━<br/>⚡ <b>12 Scoped Rules Loaded</b><br/>• Allow TCP/443 from Ingress<br/>• Allow Outbound TCP/5432 to DB<br/>• Deny All Other Inbound"]
+            FILTER_DB["vNIC Filter Slot (DB)<br/>━━━━━━━━━━━━━━━━━━<br/>⚡ <b>6 Scoped Rules Loaded</b><br/>• Allow TCP/5432 from SG_WEB<br/>• Allow TCP/9187 from Prometheus<br/>• Default Drop Catch-All"]
+        end
+
+        subgraph VDS_DATAPATH ["🔄 Virtual Distributed Switch (VDS / N-VDS Data Path)"]
+            SWITCH_CORE["Line-Rate In-Memory Switching Fabric<br/><i>(East-West packets never touch physical NICs or leave ESXi memory complex)</i>"]
+        end
+
+        VNIC_WEB <==>|East-West Packets| FILTER_WEB
+        FILTER_WEB <==>|Filtered Ingress/Egress| SWITCH_CORE
+        SWITCH_CORE <==>|Filtered Ingress/Egress| FILTER_DB
+        FILTER_DB <==>|East-West Packets| VNIC_DB
+    end
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef highlight fill:#0f172a,stroke:#10b981,stroke-width:2px,color:#f8fafc;
+    class FILTER_WEB,FILTER_DB highlight;

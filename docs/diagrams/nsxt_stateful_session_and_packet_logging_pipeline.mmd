@@ -1,0 +1,43 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: NSX-T Stateful Session & Packet Logging Pipeline
+%% SVG COMPILER: mmdc -i nsxt_stateful_session_and_packet_logging_pipeline.mmd -o ../assets/nsxt_stateful_session_and_packet_logging_pipeline.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech enterprise software architecture diagram showing the VMware NSX-T Distributed Firewall Stateful Session and Packet Logging Pipeline. Dark mode background with glowing neon cyan, violet, and electric amber data streams. On the left, an in-kernel ESXi stateful flow engine inspects network packets. In the middle, the engine splits into three logging streams: Session Open Events (SYN accepted), Session Close Events (FIN/RST with byte and packet telemetry), and Rate-Limited Drop Events (for denied packets). On the right, RFC 5424 structured syslog emitters and IPFIX netflow collectors stream securely into enterprise SIEM platforms like Splunk, VMware Log Insight, and Datadog. Ultra-crisp vector schematic, enterprise typography, zero clutter, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart LR
+    subgraph DATAPATH ["1. In-Kernel Inspection (ESXi vsip)"]
+        PACKET["🌐 Network Packet<br/><code>[TCP/UDP Flow]</code>"]
+        STATE_ENGINE["🧠 Stateful Flow Engine<br/>• Conntrack Session Table<br/>• Microsecond State Tracking"]
+        PACKET ==> STATE_ENGINE
+    end
+
+    subgraph LOG_GEN ["2. In-Kernel Log Emitters"]
+        NEW_FLOW["🟢 <b>Session Open Event</b><br/>• Trigger: Initial <code>SYN</code> Allowed<br/>• Metadata: Rule ID & Audit Tag"]
+        CLOSE_FLOW["🔵 <b>Session Close Event</b><br/>• Trigger: <code>FIN / RST / Timeout</code><br/>• Telemetry: Duration, Packets, Bytes"]
+        DROP_EVENT["🔴 <b>Rate-Limited Drop</b><br/>• Trigger: Deny / Reject Hit<br/>• Protection: Prevents Syslog Flood"]
+
+        STATE_ENGINE ==>|"Flow Established"| NEW_FLOW
+        STATE_ENGINE ==>|"Flow Teardown"| CLOSE_FLOW
+        STATE_ENGINE ==>|"Policy Drop"| DROP_EVENT
+    end
+
+    subgraph EXPORT ["3. Telemetry & Enterprise SIEM"]
+        SYSLOG["📜 <b>RFC 5424 Syslog Daemon</b><br/><code>nsx-firewall [tag='APP_DB_ALLOW']</code>"]
+        IPFIX["📊 <b>IPFIX / NetFlow Exporter</b><br/><code>Sampled East-West Flow Metrics</code>"]
+        SIEM["🛡️ <b>Enterprise SIEM & Lakehouse</b><br/>(Splunk / Log Insight / Datadog / Kafka)"]
+
+        NEW_FLOW ==> SYSLOG
+        CLOSE_FLOW ==> SYSLOG
+        DROP_EVENT ==> SYSLOG
+        STATE_ENGINE -.->|"High-rate microservices"| IPFIX
+        SYSLOG ==> SIEM
+        IPFIX ==> SIEM
+    end
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef open fill:#0f172a,stroke:#10b981,stroke-width:2px,color:#f8fafc;
+    classDef close fill:#0f172a,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef drop fill:#0f172a,stroke:#ef4444,stroke-width:2px,color:#f8fafc;
+    class NEW_FLOW open;
+    class CLOSE_FLOW close;
+    class DROP_EVENT drop;

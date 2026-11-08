@@ -1,0 +1,30 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: GitOps Time-Travel Event Sourcing & Surgical Granular Reversion
+%% SVG COMPILER: mmdc -i gitops_time_travel_event_sourcing.mmd -o ../assets/gitops_time_travel_event_sourcing.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech enterprise software architecture diagram of GitOps Time-Travel Event Sourcing and Surgical Granular Rollback. Dark mode with glowing cyan, purple, and gold laser streams. Shows an immutable cryptographic event log timeline on the left with discrete block commits. Center shows the Time-Travel Engine performing point-in-time state reconstruction and forensic diffing. Right shows Surgical Cherry-Pick Reversion rolling back a single expired rule while leaving all subsequent newer rules untouched and active across Dell SONiC switches and firewalls. Ultra-clean vector schematic, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart LR
+    subgraph EVENT_LEDGER ["1. Immutable Cryptographic Event Log (Git / Kafka)"]
+        E1["📦 Commit 1: Genesis Policy<br/><i>(Base Zone Isolation)</i>"]
+        E2["📦 Commit 2: AP_BILLING Lease<br/><i>(Port 80 - Legacy Rule)</i>"]
+        E3["📦 Commit 3: AP_PAYMENT Lease<br/><i>(Port 443 - Active Prod)</i>"]
+        E4["📦 Commit 4: AP_AI Lease<br/><i>(Port 9443 - Active Prod)</i>"]
+        E1 --> E2 --> E3 --> E4
+    end
+
+    subgraph TIME_TRAVEL_ENGINE ["2. Developer Portal Marketplace Time-Travel & Audit Engine"]
+        RECON["⏳ Point-in-Time Reconstruction<br/><i>(Query exact state at any timestamp)</i>"]
+        FORENSIC["🔍 Forensic Diff & Compliance Proof<br/><i>(Zero-guesswork incident investigation)</i>"]
+        SURGICAL["✂️ Surgical Cherry-Pick Rollback<br/><i>(Target Commit 2 only)</i>"]
+    end
+
+    subgraph FLEET_RECONCILIATION ["3. Surgical Fleet Reconfiguration"]
+        DELL["⚡ Dell SONiC Switches<br/><i>(Port 80 pruned, 443 & 9443 untouched)</i>"]
+        FW["🛡️ Multi-Vendor Firewalls<br/><i>(Zero impact on other tenant traffic)</i>"]
+    end
+
+    EVENT_LEDGER --> TIME_TRAVEL_ENGINE
+    SURGICAL ==> DELL & FW
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;

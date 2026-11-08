@@ -1,0 +1,115 @@
+{
+  "resource_type": "SecurityPolicy",
+  "id": "enterprise-mesh-security-policy-nsxt-dfw-overlay",
+  "display_name": "DFW Policy - enterprise_mesh_security_policy_nsxt-dfw-overlay",
+  "category": "Application",
+  "stateful": true,
+  "tcp_strict": true,
+  "locked": false,
+  "comments": "Automated Policy generated from Agnostic Marketplace State",
+  "rules": [
+    {
+      "id": "ew-nsxt-sap-app-to-db",
+      "display_name": "ew-nsxt-sap-app-to-db",
+      "sequence_number": 10,
+      "source_groups": [
+        "10.60.1.50/32"
+      ],
+      "destination_groups": [
+        "198.51.200.10/32"
+      ],
+      "services": [
+        "/policy/api/v1/infra/services/POSTGRESQL"
+      ],
+      "action": "ALLOW",
+      "logged": true,
+      "direction": "IN_OUT",
+      "ip_protocol": "IPV4_IPV6",
+      "notes": "Private Cloud DFW East-West: SAP App Servers to HANA Database"
+    },
+    {
+      "id": "ns-aws-billing-to-sap-erp",
+      "display_name": "ns-aws-billing-to-sap-erp",
+      "sequence_number": 20,
+      "source_groups": [
+        "203.0.113.10/32",
+        "203.0.113.11/32"
+      ],
+      "destination_groups": [
+        "10.60.1.50/32"
+      ],
+      "services": [
+        "/policy/api/v1/infra/services/SAP_RFC"
+      ],
+      "action": "ALLOW",
+      "logged": true,
+      "direction": "IN_OUT",
+      "ip_protocol": "IPV4_IPV6",
+      "notes": "Hybrid Cloud: AWS Billing syncing transactions with On-Prem SAP ERP"
+    },
+    {
+      "id": "ns-sap-erp-to-us-mainframe",
+      "display_name": "ns-sap-erp-to-us-mainframe",
+      "sequence_number": 30,
+      "source_groups": [
+        "10.60.1.50/32"
+      ],
+      "destination_groups": [
+        "192.168.100.50/32"
+      ],
+      "services": [
+        "/policy/api/v1/infra/services/IBM_TN3270"
+      ],
+      "action": "ALLOW",
+      "logged": true,
+      "direction": "IN_OUT",
+      "ip_protocol": "IPV4_IPV6",
+      "notes": "Transatlantic WAN: On-Prem SAP synchronizing with US Legacy Mainframe DB2"
+    },
+    {
+      "id": "ns-global-auth-access",
+      "display_name": "ns-global-auth-access",
+      "sequence_number": 40,
+      "source_groups": [
+        "203.0.113.10/32",
+        "203.0.113.11/32",
+        "10.200.1.50/32",
+        "10.60.1.50/32"
+      ],
+      "destination_groups": [
+        "10.50.0.0/24"
+      ],
+      "services": [
+        "/policy/api/v1/infra/services/LDAP_SECURE"
+      ],
+      "action": "ALLOW",
+      "logged": true,
+      "direction": "IN_OUT",
+      "ip_protocol": "IPV4_IPV6",
+      "notes": "Mandatory Platform Baseline: Workloads authenticating against Corp AD"
+    },
+    {
+      "id": "ns-global-telemetry-ingestion",
+      "display_name": "ns-global-telemetry-ingestion",
+      "sequence_number": 50,
+      "source_groups": [
+        "172.16.10.0/24"
+      ],
+      "destination_groups": [
+        "203.0.113.10/32",
+        "203.0.113.11/32",
+        "10.200.1.50/32",
+        "10.60.1.50/32",
+        "192.168.100.50/32"
+      ],
+      "services": [
+        "/policy/api/v1/infra/services/PROMETHEUS_NODE_EXPORTER"
+      ],
+      "action": "ALLOW",
+      "logged": true,
+      "direction": "IN_OUT",
+      "ip_protocol": "IPV4_IPV6",
+      "notes": "Global SecOps Telemetry: Scraping metrics across all environments"
+    }
+  ]
+}

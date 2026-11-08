@@ -1,0 +1,85 @@
+{
+  "GroupId": "sg-aws-nsg-billing",
+  "Description": "Automated Ingress Rules for enterprise_mesh_security_policy_aws-nsg-billing",
+  "IpPermissions": [
+    {
+      "IpProtocol": "tcp",
+      "IpRanges": [
+        {
+          "CidrIp": "203.0.113.10/32",
+          "Description": "ew-aws-billing-web-to-db: AWS VPC East-West: Web Tier to Aurora DB Cluster"
+        },
+        {
+          "CidrIp": "203.0.113.11/32",
+          "Description": "ew-aws-billing-web-to-db: AWS VPC East-West: Web Tier to Aurora DB Cluster"
+        }
+      ],
+      "FromPort": 3306,
+      "ToPort": 3306
+    },
+    {
+      "IpProtocol": "tcp",
+      "IpRanges": [
+        {
+          "CidrIp": "203.0.113.10/32",
+          "Description": "ns-aws-billing-to-azure-payment: Cross-Cloud Transit: AWS Billing calling Azure Payment Gateway API"
+        },
+        {
+          "CidrIp": "203.0.113.11/32",
+          "Description": "ns-aws-billing-to-azure-payment: Cross-Cloud Transit: AWS Billing calling Azure Payment Gateway API"
+        }
+      ],
+      "FromPort": 443,
+      "ToPort": 443
+    },
+    {
+      "IpProtocol": "tcp",
+      "IpRanges": [
+        {
+          "CidrIp": "203.0.113.10/32",
+          "Description": "ns-aws-billing-to-sap-erp: Hybrid Cloud: AWS Billing syncing transactions with On-Prem SAP ERP"
+        },
+        {
+          "CidrIp": "203.0.113.11/32",
+          "Description": "ns-aws-billing-to-sap-erp: Hybrid Cloud: AWS Billing syncing transactions with On-Prem SAP ERP"
+        }
+      ],
+      "FromPort": 3300,
+      "ToPort": 3300
+    },
+    {
+      "IpProtocol": "tcp",
+      "IpRanges": [
+        {
+          "CidrIp": "203.0.113.10/32",
+          "Description": "ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD"
+        },
+        {
+          "CidrIp": "203.0.113.11/32",
+          "Description": "ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD"
+        },
+        {
+          "CidrIp": "10.200.1.50/32",
+          "Description": "ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD"
+        },
+        {
+          "CidrIp": "10.60.1.50/32",
+          "Description": "ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD"
+        }
+      ],
+      "FromPort": 636,
+      "ToPort": 636
+    },
+    {
+      "IpProtocol": "tcp",
+      "IpRanges": [
+        {
+          "CidrIp": "172.16.10.0/24",
+          "Description": "ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environments"
+        }
+      ],
+      "FromPort": 9100,
+      "ToPort": 9100
+    }
+  ]
+}

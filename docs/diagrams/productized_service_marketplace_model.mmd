@@ -1,0 +1,33 @@
+graph TB
+    subgraph "1. SERVICE PUBLISHING (Provider Team)"
+        P1["<b>Service Owner</b><br/>(e.g., Payment Platform Team)"] -->|"Publishes Product Spec"| P2["<b>Developer Portal / Nautobot Catalog</b><br/>• Service: 'Payment-Gateway-API'<br/>• Contract: Port 8443 (mTLS)<br/>• Dynamic Tag: <code>role=payment-api</code>"]
+    end
+
+    subgraph "2. SERVICE SUBSCRIPTION (Consumer Team)"
+        C1["<b>Consumer Application</b><br/>(e.g., Mobile Banking App)"] -->|"1-Click Subscribe"| C2["<b>Service Subscription</b><br/>• Consumer: <code>app=mobile-banking</code><br/>• Consumes: 'Payment-Gateway-API'<br/>• Mutual Consent Approved"]
+    end
+
+    subgraph "3. AUTOMATED RULE SYNTHESIS ENGINE (Zero Client Churn)"
+        SYN1["<b>Nautobot SSoT & Aerleon Compiler</b><br/>• Resolves dynamic endpoints from tags<br/>• Validates Zero-Trust guardrails via OPA Wasm"]
+        P2 --> SYN1
+        C2 --> SYN1
+        SYN1 -->|"Auto-Synthesizes Derived Rules"| SYN2["<b>Multi-Platform Fleet Enforcement</b><br/>• VMware NSX-T DFW (In-kernel vsip)<br/>• Kubernetes Cilium eBPF<br/>• AWS / Azure Security Groups<br/>• Perimeter Gateways (Palo Alto)"]
+    end
+
+    subgraph "4. CONTINUOUS SELF-HEALING LIFECYCLE"
+        L1["<b>Target Service Scales Up Nodes</b><br/>• Payment API adds 5 new VMs/Pods<br/>• <b>Rules auto-update in < 5s</b><br/>• Zero client ticket / Zero downtime"]
+        L2["<b>Consumer App Decommissioned</b><br/>• Mobile Banking retired in Developer Portal IDP<br/>• <b>Rules auto-prune immediately</b><br/>• Zero orphan rules / Zero drift"]
+    end
+
+    SYN2 -.-> L1
+    SYN2 -.-> L2
+
+    classDef provider fill:#1e1b4b,stroke:#6366f1,stroke-width:2px,color:#ffffff;
+    classDef consumer fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#ffffff;
+    classDef engine fill:#0f172a,stroke:#ea580c,stroke-width:2px,color:#ffffff;
+    classDef lifecycle fill:#18181b,stroke:#a1a1aa,stroke-width:1px,color:#e4e4e7;
+
+    class P1,P2 provider;
+    class C1,C2 consumer;
+    class SYN1,SYN2 engine;
+    class L1,L2 lifecycle;

@@ -1,0 +1,106 @@
+{
+  "description": "Enterprise Multi-Cloud Routing Topology Graph (East-West & North-South)",
+  "zones": {
+    "aws-eu-west-vpc": {
+      "display_name": "AWS Europe (Ireland) Production VPC",
+      "subnets": ["10.100.0.0/16"],
+      "east_west_enforcement": "aws-nsg-billing"
+    },
+    "azure-westeurope-vnet": {
+      "display_name": "Azure West Europe Production VNet",
+      "subnets": ["10.200.0.0/16"],
+      "east_west_enforcement": "azure-nsg-payment"
+    },
+    "frankfurt-private-cloud": {
+      "display_name": "Frankfurt Private Cloud Data Center",
+      "subnets": ["10.60.0.0/16"],
+      "east_west_enforcement": "nsxt-dfw-overlay"
+    },
+    "transit-hub-frankfurt": {
+      "display_name": "Corporate Transit Hub (Frankfurt DC)",
+      "subnets": ["172.16.0.0/16", "10.50.0.0/16"]
+    },
+    "us-east-datacenter": {
+      "display_name": "US East Legacy Data Center",
+      "subnets": ["10.30.0.0/16", "192.168.100.0/24"]
+    },
+    "internet-dmz": {
+      "display_name": "External Internet DMZ",
+      "subnets": ["0.0.0.0/0", "203.0.113.0/24"]
+    }
+  },
+  "enforcement_points": {
+    "aws-nsg-billing": {
+      "vendor": "AWS_SECURITY_GROUP",
+      "tier": "EAST_WEST",
+      "location": "AWS Ireland (EC2/EKS Security Groups)"
+    },
+    "aws-network-firewall-eu": {
+      "vendor": "AWS_NETWORK_FIREWALL",
+      "tier": "NORTH_SOUTH",
+      "location": "AWS Ireland (Inspection VPC Gateway)"
+    },
+    "azure-nsg-payment": {
+      "vendor": "AZURE_NSG",
+      "tier": "EAST_WEST",
+      "location": "Azure West Europe (Subnet/NIC NSGs)"
+    },
+    "azure-firewall-eu": {
+      "vendor": "AZURE_FIREWALL",
+      "tier": "NORTH_SOUTH",
+      "location": "Azure West Europe (Hub VNet Firewall)"
+    },
+    "nsxt-dfw-overlay": {
+      "vendor": "VMWARE_NSXT",
+      "tier": "EAST_WEST",
+      "location": "Frankfurt Private Cloud (Hypervisor DFW)"
+    },
+    "checkpoint-core-eu": {
+      "vendor": "CHECKPOINT",
+      "tier": "NORTH_SOUTH",
+      "location": "Frankfurt Transit Core Security Gateway"
+    },
+    "cisco-core-router": {
+      "vendor": "CISCO_IOS",
+      "tier": "NORTH_SOUTH",
+      "location": "Corporate Backbone WAN Edge (IOS-XE)"
+    },
+    "paloalto-us-east": {
+      "vendor": "PALO_ALTO",
+      "tier": "NORTH_SOUTH",
+      "location": "US East Data Center Perimeter NGFW"
+    }
+  },
+  "adjacencies": [
+    {
+      "from": "aws-eu-west-vpc",
+      "to": "transit-hub-frankfurt",
+      "enforcement_point": "aws-network-firewall-eu",
+      "bidirectional": true
+    },
+    {
+      "from": "transit-hub-frankfurt",
+      "to": "azure-westeurope-vnet",
+      "enforcement_point": "azure-firewall-eu",
+      "bidirectional": true
+    },
+    {
+      "from": "transit-hub-frankfurt",
+      "to": "frankfurt-private-cloud",
+      "enforcement_point": "cisco-core-router",
+      "bidirectional": true
+    },
+    {
+      "from": "transit-hub-frankfurt",
+      "to": "us-east-datacenter",
+      "enforcement_point": "paloalto-us-east",
+      "bidirectional": true
+    },
+    {
+      "from": "transit-hub-frankfurt",
+      "to": "internet-dmz",
+      "enforcement_point": "checkpoint-core-eu",
+      "bidirectional": true
+    }
+  ]
+}

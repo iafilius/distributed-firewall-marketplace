@@ -1,0 +1,53 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: NSX-T Zero-Waste Microsegmentation & Enterprise Logging Architecture
+%% SVG COMPILER: mmdc -i nsxt_zero_waste_microsegmentation_and_logging.mmd -o ../assets/nsxt_zero_waste_microsegmentation_and_logging.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech enterprise software architecture diagram showing Zero-Waste Micro-Segmentation and Flow Logging in VMware NSX-T DFW with Aerleon and Nautobot. Dark mode with glowing cyan, emerald green, and amber nodes. On the left, Nautobot SSoT and Aerleon Compiler output scoped JSON. In the middle, NSX-T Manager uses Local Control Plane to push rules exclusively to target ESXi hosts, bypassing non-target hosts. On the right, in-kernel stateful session logs (Session Open/Close) and rate-limited packet drops feed into enterprise SIEM (Splunk/Datadog) and IPFIX flow monitors. Ultra-crisp vector schematic, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart LR
+    subgraph SSOT_COMPILER ["1. SSoT & Policy Compiler"]
+        direction TB
+        NAUTO["🗄️ <b>Nautobot SSoT</b><br/>• VM Tags: <code>tier=db, env=prod</code><br/>• Dynamic Group: <code>SG_BILLING_DB</code>"]
+        AERLEON["🔥 <b>Aerleon Compiler</b><br/>• Header: <code>securitygroup SG_BILLING_DB</code><br/>• Generates Scoped Policy JSON"]
+        NAUTO -->|Tags & SGs| AERLEON
+    end
+
+    subgraph CONTROLLER ["2. NSX-T Selective Distribution"]
+        direction TB
+        NSX_API["⚙️ <b>NSX-T Policy API</b><br/><code>scope: ['/groups/SG_BILLING_DB']</code>"]
+        CCP["🧠 <b>Central & Local Control Plane</b><br/><i>(Locates hosts running DB VMs)</i>"]
+        NSX_API --> CCP
+    end
+
+    subgraph HYPERVISORS ["3. Zero-Waste Hypervisor Distribution"]
+        direction TB
+        subgraph HOST_DB ["ESXi Host 1 (Running DB-01)"]
+            ACTIVE_RULES["⚡ <b>DB vNIC Filter</b><br/>Loaded: <b>6 Scoped Rules</b><br/><i>Zero wasted memory</i>"]
+        end
+
+        subgraph HOST_WEB ["ESXi Host 2 (Running Web-01)"]
+            NO_RULES["🛡️ <b>Web vNIC Filter</b><br/>Loaded: <b>0 DB Rules</b><br/><i>Bypassed entirely</i>"]
+        end
+    end
+
+    subgraph LOGGING_PIPELINE ["4. Enterprise Observability & SIEM"]
+        direction TB
+        SESSION_LOG["📊 <b>Session Flow Logging</b><br/>• Session Open (SYN)<br/>• Session Close (Bytes/Packets)"]
+        DROP_LOG["🚨 <b>Rate-Limited Drops</b><br/>• Tagged: <code>BILLING_DB_DENY</code>"]
+        SIEM["📈 <b>Enterprise SIEM / Lakehouse</b><br/>(Splunk / Log Insight / Datadog)"]
+
+        SESSION_LOG --> SIEM
+        DROP_LOG --> SIEM
+    end
+
+    AERLEON ==>|Scoped JSON| NSX_API
+    CCP ==>|"Push Scoped Rules"| HOST_DB
+    CCP -.->|"Bypassed (0 Rules Pushed)"| HOST_WEB
+    HOST_DB -->|"Stateful Flow Events"| SESSION_LOG
+    HOST_DB -->|"Catch-all Drops"| DROP_LOG
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef highlight fill:#0f172a,stroke:#10b981,stroke-width:2px,color:#f8fafc;
+    classDef bypass fill:#0f172a,stroke:#64748b,stroke-width:1px,color:#94a3b8;
+    class HOST_DB,ACTIVE_RULES highlight;
+    class HOST_WEB,NO_RULES bypass;

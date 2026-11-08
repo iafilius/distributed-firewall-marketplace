@@ -1,0 +1,74 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: Hybrid Multi-Platform Microsegmentation & Enforcement Architecture
+%% SVG COMPILER: mmdc -i hybrid_microsegmentation_multi_platform_architecture.mmd -o ../assets/hybrid_microsegmentation_multi_platform_architecture.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech enterprise network security architecture diagram showing an end-to-end hybrid multi-platform packet flow. Dark mode background with glowing neon cyan, emerald green, amber, and purple accent nodes. On the left, a Kubernetes container pod in AWS EKS is secured by Cilium eBPF at the socket level. In the next stage, traffic transits an enterprise Check Point perimeter firewall compiled by Aerleon. In the third stage, traffic enters a private VMware ESXi cluster inspected at line-rate by NSX-T Distributed Firewall on the vNIC. On the far right, traffic reaches a bare-metal Windows Server database protected in-kernel by Illumio WFP. On top, the Self-Service Marketplace orchestrates all four targets simultaneously. Ultra-crisp vector schematic, enterprise typography, zero clutter, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart LR
+    subgraph ORCHESTRATION ["0. Unified Declarative Orchestration Layer"]
+        direction TB
+        LEASE["🛍️ <b>ServiceSubscriptionLease</b><br/>• Consumer: <code>app=billing-worker</code><br/>• Provider: <code>app=core-oracle-db</code><br/>• Port: <code>1521/TCP</code>"]
+        DISPATCH["⚡ <b>Marketplace Intent Dispatcher</b><br/>• Resolves Two-Tier Transit Path Vector"]
+        LEASE ==> DISPATCH
+    end
+
+    subgraph CLOUD_K8S ["1. Cloud Native Container Tier (AWS EKS)"]
+        direction TB
+        POD["📦 <b>Consumer Microservice Pod</b><br/>• Workload: <code>billing-worker</code>"]
+        CILIUM["🐝 <b>Cilium eBPF Socket Filter</b><br/>• Socket-level egress enforcement<br/>• Bypasses Linux conntrack"]
+        AWS_SG["☁️ <b>AWS Security Group</b><br/>• Hypervisor Nitro egress rule"]
+
+        POD ==> CILIUM
+        CILIUM ==> AWS_SG
+    end
+
+    subgraph PERIMETER ["2. Enterprise Perimeter & DMZ Boundary"]
+        direction TB
+        CHECKPOINT["🛡️ <b>Check Point Security Gateway</b><br/>• Stateful L4–L7 Threat Inspection<br/>• Ingress NAT & Anti-Bot Protection"]
+        AERLEON_CP["🔥 <b>Compiled by Aerleon</b><br/>• Access rule: EKS CIDR -> VIP"]
+        AERLEON_CP -.-> CHECKPOINT
+    end
+
+    subgraph ESXI_OVERLAY ["3. Private Cloud Datacenter (VMware ESXi)"]
+        direction TB
+        NSXT_DFW["⚡ <b>VMware NSX-T DFW (vsip)</b><br/>• In-kernel vNIC stateful inspection<br/>• Zero-Waste Scoped: <code>SG_PAYMENT_API</code>"]
+        VM_APP["🖥️ <b>API Mid-Tier VM</b><br/>• IP: <code>10.160.10.50</code> (Port 8443)"]
+        AERLEON_NSX["🔥 <b>Compiled by Aerleon</b><br/>• Scoped NSX-T Policy JSON"]
+
+        AERLEON_NSX -.-> NSXT_DFW
+        NSXT_DFW ==> VM_APP
+    end
+
+    subgraph BARE_METAL ["4. Core Database Tier (Windows Server / Physical)"]
+        direction TB
+        ILLUMIO_VEN["🪟 <b>Illumio Core VEN Agent</b><br/>• Native Windows Filtering Platform (WFP)<br/>• Dynamic RAEL Labels: <code>Role:DB</code>"]
+        WIN_DB["💾 <b>Oracle Database (Windows Server 2022)</b><br/>• Listener: Port 1521"]
+        PCE_API["⚙️ <b>Orchestrated by Illumio PCE</b><br/>• REST API Scoped RuleSet Push"]
+
+        PCE_API -.-> ILLUMIO_VEN
+        ILLUMIO_VEN ==> WIN_DB
+    end
+
+    %% Intent Dispatch connections
+    DISPATCH ==>|"CRD Push"| CILIUM
+    DISPATCH ==>|"Aerleon CLI Push"| AERLEON_CP
+    DISPATCH ==>|"Aerleon NSX JSON"| AERLEON_NSX
+    DISPATCH ==>|"REST API Push"| PCE_API
+
+    %% Packet transit datapath
+    AWS_SG ==>|"DirectConnect / IPsec"| CHECKPOINT
+    CHECKPOINT ==>|"VLAN / GENEVE Overlay"| NSXT_DFW
+    VM_APP ==>|"Data Access (TCP 1521)"| ILLUMIO_VEN
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef k8s fill:#0f172a,stroke:#06b6d4,stroke-width:2px,color:#f8fafc;
+    classDef perimeter fill:#0f172a,stroke:#ef4444,stroke-width:2px,color:#f8fafc;
+    classDef esxi fill:#0f172a,stroke:#8b5cf6,stroke-width:2px,color:#f8fafc;
+    classDef windows fill:#0f172a,stroke:#10b981,stroke-width:2px,color:#f8fafc;
+    classDef intent fill:#0f172a,stroke:#f59e0b,stroke-width:2px,color:#f8fafc;
+
+    class LEASE,DISPATCH intent;
+    class POD,CILIUM,AWS_SG k8s;
+    class CHECKPOINT,AERLEON_CP perimeter;
+    class NSXT_DFW,VM_APP,AERLEON_NSX esxi;
+    class ILLUMIO_VEN,WIN_DB,PCE_API windows;

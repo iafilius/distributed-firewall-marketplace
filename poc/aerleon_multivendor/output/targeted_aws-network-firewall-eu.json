@@ -1,0 +1,260 @@
+{
+  "RuleGroup": {
+    "RuleVariables": {},
+    "RulesSource": {
+      "StatefulRules": [
+        {
+          "Action": "PASS",
+          "Header": {
+            "Protocol": "TCP",
+            "Source": "203.0.113.10/32",
+            "SourcePort": "ANY",
+            "Direction": "FORWARD",
+            "Destination": "10.200.1.50/32",
+            "DestinationPort": "443"
+          },
+          "RuleOptions": [
+            {
+              "Keyword": "sid:100001"
+            },
+            {
+              "Keyword": "msg:\"ns-aws-billing-to-azure-payment: Cross-Cloud Transit: AWS Billing calling Azure Payment Gateway API\""
+            }
+          ]
+        },
+        {
+          "Action": "PASS",
+          "Header": {
+            "Protocol": "TCP",
+            "Source": "203.0.113.11/32",
+            "SourcePort": "ANY",
+            "Direction": "FORWARD",
+            "Destination": "10.200.1.50/32",
+            "DestinationPort": "443"
+          },
+          "RuleOptions": [
+            {
+              "Keyword": "sid:100001"
+            },
+            {
+              "Keyword": "msg:\"ns-aws-billing-to-azure-payment: Cross-Cloud Transit: AWS Billing calling Azure Payment Gateway API\""
+            }
+          ]
+        },
+        {
+          "Action": "PASS",
+          "Header": {
+            "Protocol": "TCP",
+            "Source": "203.0.113.10/32",
+            "SourcePort": "ANY",
+            "Direction": "FORWARD",
+            "Destination": "10.60.1.50/32",
+            "DestinationPort": "3300"
+          },
+          "RuleOptions": [
+            {
+              "Keyword": "sid:100002"
+            },
+            {
+              "Keyword": "msg:\"ns-aws-billing-to-sap-erp: Hybrid Cloud: AWS Billing syncing transactions with On-Prem SAP ERP\""
+            }
+          ]
+        },
+        {
+          "Action": "PASS",
+          "Header": {
+            "Protocol": "TCP",
+            "Source": "203.0.113.11/32",
+            "SourcePort": "ANY",
+            "Direction": "FORWARD",
+            "Destination": "10.60.1.50/32",
+            "DestinationPort": "3300"
+          },
+          "RuleOptions": [
+            {
+              "Keyword": "sid:100002"
+            },
+            {
+              "Keyword": "msg:\"ns-aws-billing-to-sap-erp: Hybrid Cloud: AWS Billing syncing transactions with On-Prem SAP ERP\""
+            }
+          ]
+        },
+        {
+          "Action": "PASS",
+          "Header": {
+            "Protocol": "TCP",
+            "Source": "203.0.113.10/32",
+            "SourcePort": "ANY",
+            "Direction": "FORWARD",
+            "Destination": "10.50.0.0/24",
+            "DestinationPort": "636"
+          },
+          "RuleOptions": [
+            {
+              "Keyword": "sid:100003"
+            },
+            {
+              "Keyword": "msg:\"ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD\""
+            }
+          ]
+        },
+        {
+          "Action": "PASS",
+          "Header": {
+            "Protocol": "TCP",
+            "Source": "203.0.113.11/32",
+            "SourcePort": "ANY",
+            "Direction": "FORWARD",
+            "Destination": "10.50.0.0/24",
+            "DestinationPort": "636"
+          },
+          "RuleOptions": [
+            {
+              "Keyword": "sid:100003"
+            },
+            {
+              "Keyword": "msg:\"ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD\""
+            }
+          ]
+        },
+        {
+          "Action": "PASS",
+          "Header": {
+            "Protocol": "TCP",
+            "Source": "10.200.1.50/32",
+            "SourcePort": "ANY",
+            "Direction": "FORWARD",
+            "Destination": "10.50.0.0/24",
+            "DestinationPort": "636"
+          },
+          "RuleOptions": [
+            {
+              "Keyword": "sid:100003"
+            },
+            {
+              "Keyword": "msg:\"ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD\""
+            }
+          ]
+        },
+        {
+          "Action": "PASS",
+          "Header": {
+            "Protocol": "TCP",
+            "Source": "10.60.1.50/32",
+            "SourcePort": "ANY",
+            "Direction": "FORWARD",
+            "Destination": "10.50.0.0/24",
+            "DestinationPort": "636"
+          },
+          "RuleOptions": [
+            {
+              "Keyword": "sid:100003"
+            },
+            {
+              "Keyword": "msg:\"ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD\""
+            }
+          ]
+        },
+        {
+          "Action": "PASS",
+          "Header": {
+            "Protocol": "TCP",
+            "Source": "172.16.10.0/24",
+            "SourcePort": "ANY",
+            "Direction": "FORWARD",
+            "Destination": "203.0.113.10/32",
+            "DestinationPort": "9100"
+          },
+          "RuleOptions": [
+            {
+              "Keyword": "sid:100004"
+            },
+            {
+              "Keyword": "msg:\"ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environments\""
+            }
+          ]
+        },
+        {
+          "Action": "PASS",
+          "Header": {
+            "Protocol": "TCP",
+            "Source": "172.16.10.0/24",
+            "SourcePort": "ANY",
+            "Direction": "FORWARD",
+            "Destination": "203.0.113.11/32",
+            "DestinationPort": "9100"
+          },
+          "RuleOptions": [
+            {
+              "Keyword": "sid:100004"
+            },
+            {
+              "Keyword": "msg:\"ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environments\""
+            }
+          ]
+        },
+        {
+          "Action": "PASS",
+          "Header": {
+            "Protocol": "TCP",
+            "Source": "172.16.10.0/24",
+            "SourcePort": "ANY",
+            "Direction": "FORWARD",
+            "Destination": "10.200.1.50/32",
+            "DestinationPort": "9100"
+          },
+          "RuleOptions": [
+            {
+              "Keyword": "sid:100004"
+            },
+            {
+              "Keyword": "msg:\"ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environments\""
+            }
+          ]
+        },
+        {
+          "Action": "PASS",
+          "Header": {
+            "Protocol": "TCP",
+            "Source": "172.16.10.0/24",
+            "SourcePort": "ANY",
+            "Direction": "FORWARD",
+            "Destination": "10.60.1.50/32",
+            "DestinationPort": "9100"
+          },
+          "RuleOptions": [
+            {
+              "Keyword": "sid:100004"
+            },
+            {
+              "Keyword": "msg:\"ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environments\""
+            }
+          ]
+        },
+        {
+          "Action": "PASS",
+          "Header": {
+            "Protocol": "TCP",
+            "Source": "172.16.10.0/24",
+            "SourcePort": "ANY",
+            "Direction": "FORWARD",
+            "Destination": "192.168.100.50/32",
+            "DestinationPort": "9100"
+          },
+          "RuleOptions": [
+            {
+              "Keyword": "sid:100004"
+            },
+            {
+              "Keyword": "msg:\"ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environments\""
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "RuleGroupName": "RG-AWS-NETWORK-FIREWALL-EU",
+  "Type": "STATEFUL",
+  "Capacity": 130,
+  "Description": "Automated AWS Network Firewall Stateful Policy for enterprise_mesh_security_policy_aws-network-firewall-eu"
+}

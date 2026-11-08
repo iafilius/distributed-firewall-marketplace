@@ -1,0 +1,116 @@
+{
+  "type": "Microsoft.Network/networkSecurityGroups",
+  "name": "nsg-enterprise-mesh-security-policy-azure-nsg-payment",
+  "properties": {
+    "securityRules": [
+      {
+        "name": "ew-azure-payment-web-to-db",
+        "properties": {
+          "protocol": "Tcp",
+          "sourceAddressPrefixes": [
+            "10.200.1.50/32"
+          ],
+          "destinationAddressPrefixes": [
+            "10.200.2.50/32"
+          ],
+          "sourcePortRange": "*",
+          "destinationPortRanges": [
+            "1433"
+          ],
+          "access": "Allow",
+          "priority": 110,
+          "direction": "Inbound",
+          "description": "Azure VNet East-West: Payment Web to Cardholder Encrypted DB"
+        }
+      },
+      {
+        "name": "ns-aws-billing-to-azure-payment",
+        "properties": {
+          "protocol": "Tcp",
+          "sourceAddressPrefixes": [
+            "203.0.113.10/32",
+            "203.0.113.11/32"
+          ],
+          "destinationAddressPrefixes": [
+            "10.200.1.50/32"
+          ],
+          "sourcePortRange": "*",
+          "destinationPortRanges": [
+            "443"
+          ],
+          "access": "Allow",
+          "priority": 120,
+          "direction": "Inbound",
+          "description": "Cross-Cloud Transit: AWS Billing calling Azure Payment Gateway API"
+        }
+      },
+      {
+        "name": "ns-global-auth-access",
+        "properties": {
+          "protocol": "Tcp",
+          "sourceAddressPrefixes": [
+            "203.0.113.10/32",
+            "203.0.113.11/32",
+            "10.200.1.50/32",
+            "10.60.1.50/32"
+          ],
+          "destinationAddressPrefixes": [
+            "10.50.0.0/24"
+          ],
+          "sourcePortRange": "*",
+          "destinationPortRanges": [
+            "636"
+          ],
+          "access": "Allow",
+          "priority": 130,
+          "direction": "Inbound",
+          "description": "Mandatory Platform Baseline: Workloads authenticating against Corp AD"
+        }
+      },
+      {
+        "name": "ns-global-telemetry-ingestion",
+        "properties": {
+          "protocol": "Tcp",
+          "sourceAddressPrefixes": [
+            "172.16.10.0/24"
+          ],
+          "destinationAddressPrefixes": [
+            "203.0.113.10/32",
+            "203.0.113.11/32",
+            "10.200.1.50/32",
+            "10.60.1.50/32",
+            "192.168.100.50/32"
+          ],
+          "sourcePortRange": "*",
+          "destinationPortRanges": [
+            "9100"
+          ],
+          "access": "Allow",
+          "priority": 140,
+          "direction": "Inbound",
+          "description": "Global SecOps Telemetry: Scraping metrics across all environments"
+        }
+      },
+      {
+        "name": "ns-inbound-internet-dmz",
+        "properties": {
+          "protocol": "Tcp",
+          "sourceAddressPrefixes": [
+            "0.0.0.0/0"
+          ],
+          "destinationAddressPrefixes": [
+            "10.200.1.50/32"
+          ],
+          "sourcePortRange": "*",
+          "destinationPortRanges": [
+            "443"
+          ],
+          "access": "Allow",
+          "priority": 150,
+          "direction": "Inbound",
+          "description": "Inbound DMZ Ingress: Public consumers initiating checkout transactions"
+        }
+      }
+    ]
+  }
+}

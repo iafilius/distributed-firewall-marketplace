@@ -1,0 +1,46 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: Declarative GitOps Reconciliation Architecture
+%% SVG COMPILER: mmdc -i declarative_gitops_reconciliation.mmd -o ../assets/declarative_gitops_reconciliation.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech enterprise network security architecture diagram showing Declarative Network State Management and GitOps Reconciliation. Dark mode with glowing cyan, electric blue, and purple neon lines. Shows the Git Single Source of Truth repository on the left, feeding into Batfish Pre-Flight Digital Twin simulation and Aerleon Multi-Vendor Compiler, which push through gNMIc (gRPC) and Ansible to Dell Enterprise SONiC Spine-Leaf datacenter switches on-premise and Multi-Cloud Firewalls (AWS, Azure, Check Point, VMware NSX-T). Bottom loop shows SuzieQ live telemetry observability feeding back drift detection into Git. Crisp vector-style tech schematic, zero clutter, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart TB
+    subgraph DEVELOPER_PORTAL ["1. Self-Service Developer Layer"]
+        BACKSTAGE["🏛️ Backstage ('Developer Portal Marketplace') Portal<br/><i>(@internal/plugin-firewall-marketplace)</i>"]
+    end
+
+    subgraph SOURCE_OF_TRUTH ["2. Desired State (Source of Truth)"]
+        GITOPS["📄 GitOps Repository (GitHub / GitLab)<br/><i>(YAML Intent, PR Reviews, Semantic Versioning)</i>"]
+        NETBOX["📦 NetBox / Nautobot NSoT<br/><i>(IPAM, Subnets, VRFs, VLANs, BGP ASNs)</i>"]
+        BACKSTAGE -->|1. Submit Connection Request| GITOPS
+        NETBOX <--> GITOPS
+    end
+
+    subgraph CI_PIPELINE ["3. Continuous Integration & Digital Twin Simulation"]
+        AERLEON["🔥 Aerleon Policy Compiler<br/><i>(Compiles Intent into Native Vendor ACLs)</i>"]
+        TOPOLOGY["🗺️ Two-Tier Graph Path Solver<br/><i>(Targeted Enforcer Filtering)</i>"]
+        BATFISH["🦇 Batfish Digital Twin<br/><i>(Simulates BGP EVPN, MTU, ACL Shadowing)</i>"]
+        GITOPS -->|2. Trigger CI Action| AERLEON
+        AERLEON <--> TOPOLOGY
+        AERLEON -->|3. Candidate Configs| BATFISH
+    end
+
+    subgraph CD_RECONCILER ["4. Continuous Delivery & Reconciler Engine"]
+        GNMIC["⚡ gNMIc / OpenConfig Daemon<br/><i>(Atomic gRPC SetRequest with Auto-Rollback)</i>"]
+        ANSIBLE["📜 Ansible (dellemc.enterprise_sonic)<br/><i>(state: replaced / overridden)</i>"]
+        BATFISH -->|4. Automated PR Approval on PASS| GNMIC & ANSIBLE
+    end
+
+    subgraph HARDWARE_FLEET ["5. Physical Switch & Firewall Fleet"]
+        DELL_SONIC["⚡ Dell Enterprise SONiC Fabric<br/><i>(Spine-Leaf Clos: config_db.json + frr.conf)</i>"]
+        MULTI_VENDOR["🛡️ Multi-Vendor Perimeter & Clouds<br/><i>(NSX-T, Check Point, Cisco IOS, AWS, Azure, Palo Alto)</i>"]
+        GNMIC & ANSIBLE -->|5. Apply Live Changes| DELL_SONIC & MULTI_VENDOR
+    end
+
+    subgraph TELEMETRY_OBSERVABILITY ["6. Continuous Telemetry & Drift Detection"]
+        SUZIEQ["🔍 SuzieQ / gNMI Streaming<br/><i>(Continuous Actual State Polling)</i>"]
+        DELL_SONIC & MULTI_VENDOR -->|6. Real-Time Telemetry| SUZIEQ
+        SUZIEQ -->|7. Drift Detected -> Alert / Auto-Reconcile| GITOPS
+    end
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;

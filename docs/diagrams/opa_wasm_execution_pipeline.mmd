@@ -1,0 +1,26 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: OPA WebAssembly In-Process Compilation & Sub-Millisecond Execution
+%% SVG COMPILER: mmdc -i opa_wasm_execution_pipeline.mmd -o ../assets/opa_wasm_execution_pipeline.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech software architecture diagram of the OPA WebAssembly In-Process Compilation and Sub-Millisecond Execution Pipeline. Dark mode with glowing cyan, electric blue, and violet neon laser beams. On the left, SecOps authors declarative Rego v1 governance policies. Center shows the OPA compiler generating a lightweight WebAssembly binary bundle (policy.wasm, 140 KB). Right shows the Wasm module running in-process inside Spotify Backstage (Node.js), Python microservices, and Go daemons executing sub-millisecond evaluation in under 0.5ms with zero remote network latency. Ultra-crisp vector schematic, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart LR
+    subgraph AUTHORING ["1. Declarative Policy Authoring"]
+        REGO["📄 Corporate Guardrails (Rego v1)<br/>• Environment Boundaries<br/>• Protocol Restrictions<br/>• Blast Radius Limits"]
+    end
+
+    subgraph WASM_COMPILATION ["2. Pure Go Wasm Compilation"]
+        BUILD["⚙️ <code>opa build -t wasm</code><br/><i>(Pure Go compiler, zero CGO deps)</i>"]
+        BUNDLE["📦 <code>policy.wasm</code> Binary Bundle<br/><i>(140 KB Optimized Bytecode)</i>"]
+        REGO --> BUILD --> BUNDLE
+    end
+
+    subgraph RUNTIMES ["3. In-Process Sub-Millisecond Runtimes (< 0.5ms)"]
+        NODE["🟢 Spotify Backstage (Node.js)<br/><code>@open-policy-agent/opa-wasm</code>"]
+        PY["🐍 Central State Engine (Python)<br/><code>wasmtime / wasmer</code>"]
+        GO["🔵 Network Daemon (Go)<br/><code>wazero / wasmer-go</code>"]
+        
+        BUNDLE ==> NODE & PY & GO
+    end
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;

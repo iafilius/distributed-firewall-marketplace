@@ -1,0 +1,64 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: Illumio Closed-Loop Telemetry & Autonomous Governance Engine
+%% SVG COMPILER: mmdc -i illumio_closed_loop_telemetry_engine.mmd -o ../assets/illumio_closed_loop_telemetry_engine.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech enterprise cybersecurity architecture diagram illustrating a Closed-Loop Network Security Telemetry Engine. Dark mode background with glowing neon green, electric cyan, and purple accents. In the center, Illumio Illumination captures socket-level network flows. On the right, three automated closed feedback loops branch out: 1. Novel Connectivity Discovery proposing 1-click leases in a developer portal, 2. Active Canary Probing verifying packet delivery in 300 seconds, and 3. Zombie Rule Pruning safely decommissioning stale unused rules. High-definition vector graphics, enterprise typography, zero clutter, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart LR
+    subgraph INGEST_PLANE ["1. Illumio Illumination Telemetry Ingestion"]
+        direction TB
+        VENS["🖥️ <b>Host Fleet (VENs)</b><br/>• Windows WFP & Linux nftables<br/>• Socket-level connection telemetry"]
+        STREAM["📡 <b>PCE Flow Event Stream</b><br/>• Src/Dst IPs, FQDNs, Port, Protocol<br/>• Process Name & Packet/Byte Counters"]
+        INGEST["⚡ <b>Marketplace Telemetry Ingest</b><br/>• Stream buffer & event deduplication"]
+
+        VENS ==> STREAM
+        STREAM ==> INGEST
+    end
+
+    subgraph CLOSED_LOOPS ["2. Automated Closed-Loop Governance Engines"]
+        direction TB
+        subgraph LOOP1 ["Loop 1: Novel Flow Discovery (Brownfield)"]
+            direction TB
+            DISCOVER["🔍 <b>Observe Unregistered Flows</b><br/><i>(Build/Test Mode non-blocking)</i>"]
+            PROPOSE["🛍️ <b>Synthesize 1-Click Lease</b><br/><i>(Pre-fills lease in Developer Portal Marketplace IDP)</i>"]
+            DISCOVER ==> PROPOSE
+        end
+
+        subgraph LOOP2 ["Loop 2: Active Canary Verification"]
+            direction TB
+            PROBE["⏱️ <b>300s Probing Window</b><br/><i>(Watches /traffic_flows API)</i>"]
+            ASSERT["✅ <b>Assert Healthy Delivery</b><br/><i>(Validates policy_decision: allowed)</i>"]
+            PROBE ==> ASSERT
+        end
+
+        subgraph LOOP3 ["Loop 3: Zombie Rule Lifecycle Governance"]
+            direction TB
+            AUDIT["📊 <b>30-Day Inactivity Audit</b><br/><i>(Detects zero packet count)</i>"]
+            SAFETY["🛡️ <b>Safety Hold & Auto-Prune</b><br/><i>(Eliminates stale attack surface)</i>"]
+            AUDIT ==> SAFETY
+        end
+    end
+
+    subgraph OUTCOME_TIER ["3. Self-Healing Enterprise Outcomes"]
+        direction TB
+        DEVELOPER_PORTAL["🛍️ <b>Developer Portal Marketplace (Backstage) IDP</b><br/>• Autonomous Service Catalog Updates"]
+        SECOPS["🛡️ <b>SecOps Incident Dashboard</b><br/>• Zero Change Outages & Closed Audits"]
+        KERNEL["⚡ <b>Reclaimed Host Kernel Memory</b><br/>• Zero Rule Accretion & Line-Rate Speed"]
+    end
+
+    INGEST ==> LOOP1
+    INGEST ==> LOOP2
+    INGEST ==> LOOP3
+
+    PROPOSE ==> DEVELOPER_PORTAL
+    ASSERT ==> SECOPS
+    SAFETY ==> KERNEL
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef stream fill:#0f172a,stroke:#06b6d4,stroke-width:2px,color:#f8fafc;
+    classDef loop fill:#0f172a,stroke:#10b981,stroke-width:2px,color:#f8fafc;
+    classDef outcome fill:#0f172a,stroke:#f59e0b,stroke-width:2px,color:#f8fafc;
+
+    class VENS,STREAM,INGEST stream;
+    class DISCOVER,PROPOSE,PROBE,ASSERT,AUDIT,SAFETY loop;
+    class DEVELOPER_PORTAL,SECOPS,KERNEL outcome;

@@ -1,0 +1,35 @@
+%% ==============================================================================
+%% SOURCE OF TRUTH: Automated Living Documentation & Compliance Binder Generation (SOC2 / PCI)
+%% SVG COMPILER: mmdc -i automated_compliance_binder_generation.mmd -o ../assets/automated_compliance_binder_generation.svg -t dark -b transparent
+%% AI_IMAGE_PROMPT: "A sleek, modern high-tech enterprise compliance automation diagram showing Living Documentation and Automated Compliance Binder Generation for SOC2 and PCI-DSS. Dark mode with glowing emerald green, cyan, and gold certificate seals. Shows real-time inputs on the left: Git immutable commit ledger, OPA policy evaluation proofs, Batfish mathematical reachability logs, and VPC flow telemetry. The Central State Engine synthesizes these into 1-Click Compliance Binders on the right: Dynamic C4 Architecture Maps, Living Data Flow Diagrams, and Cryptographic Evidence Packages for external auditors, eliminating months of manual audit preparation. Crisp vector diagram, 16:9 aspect ratio."
+%% ==============================================================================
+
+flowchart LR
+    subgraph AUDIT_EVIDENCE ["1. Real-Time Cryptographic Evidence Inputs"]
+        GIT["📜 Git Immutable Commit Hash History"]
+        OPA_LOG["⚖️ OPA Policy Proofs & Rule Approvals"]
+        BAT_PROOF["🦇 Batfish Mathematical Isolation Proofs"]
+        FLOW_LOGS["📊 Live Flow Telemetry & Packet Logs"]
+        
+        GIT & OPA_LOG & BAT_PROOF & FLOW_LOGS --> ENGINE
+    end
+
+    subgraph LIVING_DOCS ["2. Living Documentation & Compliance Engine"]
+        ENGINE["🏛️ Central Compliance Binder Synthesizer"]
+    end
+
+    subgraph AUDITOR_OUTPUTS ["3. 1-Click Auditor-Ready Deliverables"]
+        C4["🗺️ Dynamic C4 Architecture & Topology Maps"]
+        DFD["🔄 Living Data Flow Diagrams (DFDs)"]
+        SOC2["📋 SOC 2 Type II Evidence Package"]
+        PCI["🔒 PCI-DSS Section 1.1 Firewall Matrix"]
+        
+        ENGINE ==> C4 & DFD & SOC2 & PCI
+    end
+
+    classDef default fill:#1e293b,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef output fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#ecfdf5;
+    class C4 output;
+    class DFD output;
+    class SOC2 output;
+    class PCI output;
