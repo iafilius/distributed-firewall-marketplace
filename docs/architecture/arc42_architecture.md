@@ -22,7 +22,7 @@ Rather than fragmenting stakeholders across disconnected templates, this documen
 | **ISO/IEC 25010** | Quality tree and measurable quality scenarios (Performance, Security, Maintainability, Portability, Reliability, Auditability). | `Section 1.2`, `Section 10` |
 | **STRIDE & NIST SSDF** | Threat-to-control matrix, PoC security findings, and Sensitive Output Sink redaction map. | [State Transitions and Threats](state_transitions_and_threats.md) |
 | **TOGAF ADM Alignment** | Architecture Vision, Business/Data/Application/Technology Architecture, and 4-Gate Migration Governance. | `Section 4.3`, `Section 4.4`, [ArchiMate Technology & Roadmap View](archimate/views/view_03_technology_and_roadmap.svg) |
-| **OpenSpec & Executable Contracts** | Behavioral capability specs (11 specs), JSON Schema contracts (7 schemas), OPA Rego test suite, and CI drift gates. | [openspec/specs/](../../openspec/specs/configuration-management/spec.md), [specs/schemas/](../../specs/schemas/policies.schema.json), [verify_architecture_drift.py](../../scripts/verify_architecture_drift.py) |
+| **OpenSpec & Executable Contracts** | Behavioral capability specs (12 specs), JSON Schema contracts (7 schemas), OPA Rego test suite, and CI drift gates. | [openspec/specs/](../../openspec/specs/configuration-management/spec.md), [specs/schemas/](../../specs/schemas/policies.schema.json), [verify_architecture_drift.py](../../scripts/verify_architecture_drift.py) |
 
 ---
 
@@ -32,7 +32,7 @@ Rather than fragmenting stakeholders across disconnected templates, this documen
 
 The **Distributed Firewall Marketplace** replaces manual, ticket-driven IP-to-IP firewall provisioning with a **Productized Service Marketplace** backed by a decoupled, multi-vendor Policy-as-Code control plane. Service owners publish application endpoints as discoverable products; consumer squads subscribe in one click through any Internal Developer Portal (such as Backstage or ServiceNow) or CLI (`dfwctl`); security guardrails execute in `< 1ms` via in-process OPA WebAssembly; and firewall rules across **8 heterogeneous enforcement platforms** and **3 pluggable enforcement drivers** are 100% auto-synthesized derived artifacts.
 
-Functional requirements are codified as 11 executable behavioral specifications under `openspec/specs/`:
+Functional requirements are codified as 12 executable behavioral specifications under `openspec/specs/`:
 
 1. **[human-business-interaction](../../openspec/specs/human-business-interaction/spec.md):** Sub-millisecond OPA Wasm client pre-validation, dual portal/ITSM intake, and two-sided service-owner consent.
 2. **[data-management-ssot](../../openspec/specs/data-management-ssot/spec.md):** Authoritative Nautobot IPAM, dynamic workload tagging (`nsxt_tag`, 4D RAEL labels), and multi-cloud routing topology graphs.
@@ -45,6 +45,7 @@ Functional requirements are codified as 11 executable behavioral specifications 
 9. **[multivendor-firewall-orchestration](../../openspec/specs/multivendor-firewall-orchestration/spec.md):** Two-Tier routing path resolution, 8-target native policy emission, perimeter NAT compilation, and Check Point -> NSX-T reverse migration.
 10. **[enforcement-drivers](../../openspec/specs/enforcement-drivers/spec.md):** Pluggable `IEnforcementDriver` contract, Illumio 4D RAEL and NSX-T dynamic `Applied To` compilation, Nautobot hosting-fabric auto-selection, and closed-loop telemetry verification.
 11. **[universal-firewall-marketplace-whitepaper](../../openspec/specs/universal-firewall-marketplace-whitepaper/spec.md):** Vendor-neutral 7-tier enterprise architecture specification, headless IDP-agnostic ingestion, and Batfish pre-flight proof requirements.
+12. **[architecture-as-code-governance](../../openspec/specs/architecture-as-code-governance/spec.md):** Tier L 5-layer Architecture-as-Code suite, ArchiMate 3.2 traceability graph, Draft 2020-12 JSON Schemas, deterministic status summary, fail-closed A4 PDF handbook, and CI fitness gates.
 
 ### 1.2 Quality Goals (ISO/IEC 25010 Top Priorities)
 

@@ -106,7 +106,7 @@ VENDOR_EXPORTER_MODULES: Tuple[str, ...] = (
 
 EXPECTED_BASELINES: Dict[str, int] = {
     "min_adrs": 7,
-    "min_openspec_specs": 11,
+    "min_openspec_specs": 12,
     "min_schemas": 7,
     "exact_drivers": 3,
     "exact_vendor_exporter_modules": 6,

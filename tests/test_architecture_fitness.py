@@ -203,8 +203,8 @@ def _build_valid_tier_l_repo(root: Path) -> Path:
         encoding="utf-8",
     )
 
-    # 11 OpenSpec specs
-    for i in range(1, 12):
+    # 12 OpenSpec specs
+    for i in range(1, 13):
         spec_dir = root / "openspec" / "specs" / f"cap-{i:02d}"
         spec_dir.mkdir(parents=True)
         (spec_dir / "spec.md").write_text(f"# Capability {i}\n", encoding="utf-8")

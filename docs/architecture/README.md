@@ -20,7 +20,7 @@ Welcome to the **Tier L Solution Architecture Blueprint** for the **Distributed 
 | LAYER 2: LANDSCAPE & IMPACT  -> arc42 (12 Sections) + C4 (L1-L3) + DDD +      |
 |                                 ArchiMate 3.2 (4 XML Views / 3 Vector Views)  |
 +-------------------------------------------------------------------------------+
-| LAYER 3: CHANGE DELIVERY     -> 11 OpenSpec Behavioral Capability Specs       |
+| LAYER 3: CHANGE DELIVERY     -> 12 OpenSpec Behavioral Capability Specs       |
 +-------------------------------------------------------------------------------+
 | LAYER 4: DAY-2 & SECURITY    -> 4 State-Transition Matrices + 2 Sequences +   |
 |                                 STRIDE Threat Matrix + Redaction Sink Map     |
@@ -67,8 +67,9 @@ Welcome to the **Tier L Solution Architecture Blueprint** for the **Distributed 
 - [ArchiMate View 02 — Application Landscape](archimate/views/view_02_application_landscape.svg)
 - [ArchiMate View 03 — Technology & 4-Gate Roadmap](archimate/views/view_03_technology_and_roadmap.svg)
 
-### Layer 3: OpenSpec Behavioral Capability Specifications (11 Specs)
+### Layer 3: OpenSpec Behavioral Capability Specifications (12 Specs)
 
+- [architecture-as-code-governance](../../openspec/specs/architecture-as-code-governance/spec.md)
 - [configuration-management](../../openspec/specs/configuration-management/spec.md)
 - [data-management-ssot](../../openspec/specs/data-management-ssot/spec.md)
 - [enforcement-drivers](../../openspec/specs/enforcement-drivers/spec.md)

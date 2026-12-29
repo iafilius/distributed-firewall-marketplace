@@ -46,3 +46,14 @@ The platform SHALL allow service owners to publish discrete application service 
 #### Scenario: 1-Click subscription with automatic rule derivation
 - **WHEN** a consumer application registers a subscription to a published service
 - **THEN** the platform automatically derives, compiles, and deploys all necessary firewall rules across fleet enforcement points with zero consumer rule management
+
+### Requirement: Fail-Closed Rego Input Integrity & Drop-Only Break-Glass RBAC
+The OPA admission policy and evaluator SHALL validate zones, field types, integer ports (`1..65535`), TTLs (`1..365`), bidirectional Sandbox isolation, production cleartext bans, and CIDR prefix limits on both source and destination, while stripping client-supplied `auth_context` and gating emergency break-glass strictly to verified RBAC roles with `action == "DROP"` and `INCIDENT-*` tickets.
+
+#### Scenario: Rejecting spoofed or non-DROP break-glass requests
+- **WHEN** a caller submits `is_emergency_quarantine: true` with a client-injected `auth_context`, unauthorized role, missing `INCIDENT-*` ticket, or `action != "DROP"`
+- **THEN** the evaluator strips the untrusted `auth_context` and OPA rejects the request with `BREAKGLASS_RBAC_VIOLATION` (`allowed: false`, `emergency_override: false`)
+
+#### Scenario: Relative-path WebAssembly compilation hygiene
+- **WHEN** `OpaGuardrailEvaluator.compile_wasm()` builds `policy.wasm` and `guardrails_bundle.tar.gz`
+- **THEN** OPA compiles from a relative policy path so zero local workstation paths are embedded in the binary artifacts

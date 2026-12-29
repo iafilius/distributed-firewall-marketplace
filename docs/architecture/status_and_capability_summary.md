@@ -10,7 +10,7 @@
 | MADR 4.0 Architecture Decision Records | 7 | `docs/architecture/adr/ADR-*.md` |
 | Pure-Vector PlantUML Diagrams | 9 | `docs/architecture/**/*.puml` |
 | ArchiMate 3.2 Open Exchange XML Models | 1 | `docs/architecture/archimate/*.xml` |
-| OpenSpec Capability Specifications | 11 | `openspec/specs/*/spec.md` |
+| OpenSpec Capability Specifications | 12 | `openspec/specs/*/spec.md` |
 | Executable JSON Schemas (Draft 2020-12) | 7 | `specs/schemas/*.json` |
 | OPA Rego Hard-Deny Guardrails | 20 | `poc/aerleon_multivendor/policies/guardrails.rego` |
 | Pluggable Enforcement Drivers (`IEnforcementDriver`) | 3 | `poc/aerleon_multivendor/src/drivers/` |
@@ -75,6 +75,7 @@
 
 ## 6. OpenSpec Capability Specifications
 
+- `architecture-as-code-governance` (`openspec/specs/architecture-as-code-governance/spec.md`)
 - `configuration-management` (`openspec/specs/configuration-management/spec.md`)
 - `data-management-ssot` (`openspec/specs/data-management-ssot/spec.md`)
 - `enforcement-drivers` (`openspec/specs/enforcement-drivers/spec.md`)

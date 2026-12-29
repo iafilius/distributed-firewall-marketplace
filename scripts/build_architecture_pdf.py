@@ -205,7 +205,7 @@ def build_html_document(
         </tr>
         <tr>
           <td class="cover-layer-badge">Layer 3 — Change Delivery</td>
-          <td class="cover-layer-pillar">11 OpenSpec Capability Specs</td>
+          <td class="cover-layer-pillar">12 OpenSpec Capability Specs</td>
           <td>Executable behavioral specifications governing SSoT, compilation, drivers, verification, telemetry, and airlock publication.</td>
         </tr>
         <tr>

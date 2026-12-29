@@ -42,7 +42,7 @@ Traditional enterprise firewall workflows rely on manual IP-to-IP tickets that t
 | :--- | :--- | :--- |
 | **1. Why & Guardrails** | [**7 MADR 4.0 ADRs**](docs/architecture/adr/README.md) with rejected options & measurable re-check triggers | Enforced by `verify_architecture_drift.py` |
 | **2. Landscape & Impact** | [**arc42 (12 sections)**](docs/architecture/arc42_architecture.md) · Pure-vector **C4 (L1–L3)** & **DDD** · **ArchiMate 3.2 XML** | Zero `<foreignObject>` SVGs · 5 maintenance properties per XML element |
-| **3. Change Delivery** | **11 OpenSpec Capability Specs** (`openspec/specs/`) | Validated via `openspec validate --specs` |
+| **3. Change Delivery** | **12 OpenSpec Capability Specs** (`openspec/specs/`) | Validated via `openspec validate --specs --strict` |
 | **4. Day-2 & Security** | [**4 State-Transition Matrices**](docs/architecture/state_transitions_and_threats.md) · **STRIDE** · **6-Channel Redaction Sink Map** | Active-traffic circuit breaker (`SAFETY_HOLD_ACTIVE_TRAFFIC`) + RBAC drop-only break-glass |
 | **5. CI Fitness Gates** | **7 JSON Schemas** · **34 OPA Tests** · **86+ Pytest Checks** · **Deterministic Status Summary** | Continuous CI (`-W error`, SHA-256 OPA install, routing-plan parity) |
 

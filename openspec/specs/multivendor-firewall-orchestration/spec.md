@@ -50,3 +50,17 @@ The system SHALL compile vendor-agnostic NAT definitions (DNAT, SNAT, Static 1:1
 #### Scenario: Check Point to NSX-T Reverse Migration
 - **WHEN** an existing Check Point rulebase export JSON is ingested
 - **THEN** the system SHALL parse objects and rules into the vendor-agnostic model and recompile them directly into NSX-T DFW SecurityPolicy JSON.
+
+### Requirement: Fail-Closed Topology Routing, Global Cleanup & Scoped Filtering
+The topology router SHALL install explicit `ANY -> ANY` cleanup rules across all enforcement points, return an empty path (`[]`) for disconnected or air-gapped zones, handle IPv6 safely without crashing, validate graph referential integrity, and scope multi-zone rule sources, destinations, networks, and services per traversed enforcement point.
+
+#### Scenario: Air-gapped zones and global default-deny-all
+- **WHEN** a rule spans two disconnected zones with no transit adjacency, or defines an explicit `ANY -> ANY` cleanup drop rule
+- **THEN** the air-gapped flow returns `[]` without hallucinating a direct path, and `default-deny-all` is routed to all 8 enforcement points
+
+### Requirement: Fail-Closed Exporter Safety, Multi-CIDR Groups & Negate Handling
+Vendor exporters, NAT compilers, and legacy importers SHALL shell-quote Bash scripts (`shlex.quote`), emit parent address groups for multi-CIDR objects, separate ingress/egress and unique Suricata SIDs/RuleOptions in cloud targets, emit explicit `Deny` collections in Azure Firewall, fail closed on unknown actions or negated legacy rules, and preserve `original_source` and `original_service` in NAT rules.
+
+#### Scenario: Rejecting unsafe syntax or negated import inversion
+- **WHEN** a Check Point export contains `source-negate: true`, an exporter receives an unknown action, or a comment contains shell metacharacters
+- **THEN** the importer and exporters fail closed or safely quote every argument so security intent is never inverted and command injection is impossible

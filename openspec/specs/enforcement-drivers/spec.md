@@ -44,3 +44,21 @@ The system SHALL query socket flow telemetry from target enforcement drivers to 
 #### Scenario: Dormant Zombie Lease Pruning
 - **WHEN** telemetry monitoring records zero active flows across a 30-day evaluation window for an active lease
 - **THEN** the system marks the lease as dormant and executes automated revocation via the driver interface
+
+### Requirement: Dual-Fabric Selection, Rollback & Active-Traffic Safety Hold
+The orchestration manager SHALL select supporting East-West drivers for both consumer and provider fabrics (rolling back on partial dispatch failure), enforce a `SAFETY_HOLD_ACTIVE_TRAFFIC` circuit breaker halting revocation when live telemetry reports active packets unless `force=True`, and fall back to perimeter isolation during emergency quarantine for unsupported fabrics such as Kubernetes pods.
+
+#### Scenario: Active-traffic circuit breaker prevents outage
+- **WHEN** `revoke_lease()` is invoked on an active lease whose live telemetry reports `packets_transferred > 0` without `force=True`
+- **THEN** the manager raises `ActiveTrafficSafetyHoldError` (`SAFETY_HOLD_ACTIVE_TRAFFIC`) and makes zero destructive `driver.revoke_lease()` calls
+
+#### Scenario: Cross-fabric dual East-West dispatch and unknown lease lookup
+- **WHEN** a lease spans heterogeneous fabrics (e.g. ESXi VM consumer to bare-metal provider) or telemetry is queried for an unknown lease ID
+- **THEN** both consumer and provider East-West drivers plus perimeter gateway are provisioned, and unknown leases return `UNKNOWN` health without fanning out to unrelated drivers
+
+### Requirement: Strict Driver Payload Safety & Stateful Quarantine
+Each `IEnforcementDriver` implementation SHALL validate required workload fields fail-closed (rejecting missing IPs or unsupported protocols), emit environment-qualified scoped payloads (`unscoped_consumers` for cross-env Illumio rules, consumer/provider NSX-T `scope` and service objects, explicit `TEST_MODE` audit markers), and block new leases for quarantined workloads.
+
+#### Scenario: Quarantine blocks subsequent provisioning
+- **WHEN** a workload is placed under Priority-0 emergency quarantine and a new lease targeting that workload is submitted
+- **THEN** the driver rejects provisioning fail-closed and reports `DROPPED` telemetry until quarantine is formally lifted
