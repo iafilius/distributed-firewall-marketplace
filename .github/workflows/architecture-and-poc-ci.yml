@@ -25,11 +25,17 @@ jobs:
       - name: Install Python test dependencies
         run: python3 -m pip install --upgrade pip pytest pyyaml jsonschema
 
-      - name: Install Open Policy Agent (OPA)
+      - name: Install Open Policy Agent (OPA) with SHA-256 Verification
         run: |
-          curl -sSL -o /usr/local/bin/opa https://openpolicyagent.org/downloads/v1.0.0/opa_linux_amd64_static
-          chmod +x /usr/local/bin/opa
-          opa version
+          mkdir -p "$HOME/.local/bin"
+          tmp_dir="$(mktemp -d)"
+          curl -fsSL -o "$tmp_dir/opa_linux_amd64_static" https://openpolicyagent.org/downloads/v1.0.0/opa_linux_amd64_static
+          curl -fsSL -o "$tmp_dir/opa_linux_amd64_static.sha256" https://openpolicyagent.org/downloads/v1.0.0/opa_linux_amd64_static.sha256
+          (cd "$tmp_dir" && sha256sum -c opa_linux_amd64_static.sha256)
+          install -m 0755 "$tmp_dir/opa_linux_amd64_static" "$HOME/.local/bin/opa"
+          rm -rf "$tmp_dir"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/opa" version
 
       - name: Run OPA Rego Guardrail Unit Tests
         run: opa test poc/aerleon_multivendor/policies policies -v
@@ -40,11 +46,15 @@ jobs:
       - name: Verify Deterministic Status & Capability Summary (--check)
         run: python3 scripts/generate_status_summary.py --check
 
-      - name: Run Full Pytest Suite (Contracts, Exporters, Drivers, Negative Mutations)
-        run: pytest tests -v
+      - name: Run Architecture PDF Pre-Flight Hygiene Gate
+        run: python3 scripts/build_architecture_pdf.py --preflight-only
 
-      - name: Verify Runnable Multi-Vendor POC Demos
+      - name: Run Full Pytest Suite (Contracts, Exporters, Drivers, Negative Mutations)
+        run: pytest tests -v -W error
+
+      - name: Verify Runnable Multi-Vendor POC Demos & Committed Routing Plan Parity
         run: |
           python3 poc/aerleon_multivendor/run_demo.py
+          git diff --exit-code poc/aerleon_multivendor/output/enforcement_routing_plan.json
           python3 poc/aerleon_multivendor/run_drivers_demo.py
           python3 poc/aerleon_multivendor/run_opa_demo.py

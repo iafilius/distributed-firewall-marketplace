@@ -22,6 +22,7 @@ enforce every Tier L invariant and FAIL LOUDLY on single-defect mutations in tmp
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Dict
@@ -69,10 +70,12 @@ def _valid_archimate_xml(
     repo_path: str = "poc/aerleon_multivendor/src/topology_router.py",
     adr_refs: str = "ADR-001",
     omit_prop: str | None = None,
+    omit_iface_prop: str | None = None,
     overlap_nodes: bool = False,
     proprietary_ns: bool = False,
+    mismatch_connection_endpoints: bool = False,
 ) -> str:
-    props_map: Dict[str, str] = {
+    props_map: Dict[str, tuple[str, str]] = {
         "p-repo": ("repo_path", repo_path),
         "p-owner": ("owner_role", "Platform Architecture"),
         "p-adrs": ("adr_refs", adr_refs),
@@ -89,9 +92,27 @@ def _valid_archimate_xml(
         )
     props_xml = "\n".join(prop_entries)
 
+    iface_props_map: Dict[str, tuple[str, str]] = {
+        "p-repo": ("repo_path", "poc/aerleon_multivendor/src/drivers/illumio.py"),
+        "p-owner": ("owner_role", "Platform Core"),
+        "p-adrs": ("adr_refs", "ADR-004"),
+        "p-life": ("lifecycle_scope", "runtime"),
+        "p-gate": ("verification_gate", "pytest tests/test_enforcement_drivers.py"),
+    }
+    iface_prop_entries = []
+    for pid, (pname, pval) in iface_props_map.items():
+        if pname == omit_iface_prop:
+            continue
+        iface_prop_entries.append(
+            f'        <property propertyDefinitionRef="{pid}"><value>{pval}</value></property>'
+        )
+    iface_props_xml = "\n".join(iface_prop_entries)
+
     node2_x = 120 if overlap_nodes else 320
     extra_ns = ' xmlns:custom="http://proprietary.vendor.example/ext"' if proprietary_ns else ""
     extra_el = "<custom:extension/>" if proprietary_ns else ""
+    conn_src = "n-2" if mismatch_connection_endpoints else "n-1"
+    conn_tgt = "n-1" if mismatch_connection_endpoints else "n-2"
 
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <model xmlns="http://www.opengroup.org/xsd/archimate/3.0/"
@@ -103,6 +124,12 @@ def _valid_archimate_xml(
       <name>Two-Tier Topology Router</name>
       <properties>
 {props_xml}
+      </properties>
+    </element>
+    <element identifier="el-iface" xsi:type="ApplicationInterface">
+      <name>IEnforcementDriver Contract</name>
+      <properties>
+{iface_props_xml}
       </properties>
     </element>
     <element identifier="el-topo" xsi:type="DataObject">
@@ -118,6 +145,7 @@ def _valid_archimate_xml(
   </elements>
   <relationships>
     <relationship identifier="rel-1" xsi:type="Access" source="el-router" target="el-topo"/>
+    <relationship identifier="rel-2" xsi:type="Serving" source="el-iface" target="el-router"/>
   </relationships>
   <propertyDefinitions>
     <propertyDefinition identifier="p-repo" type="string"><name>repo_path</name></propertyDefinition>
@@ -132,7 +160,9 @@ def _valid_archimate_xml(
         <name>Application Cooperation View</name>
         <node identifier="n-1" elementRef="el-router" x="20" y="20" w="200" h="80"/>
         <node identifier="n-2" elementRef="el-topo" x="{node2_x}" y="20" w="200" h="80"/>
-        <connection identifier="c-1" relationshipRef="rel-1" source="n-1" target="n-2"/>
+        <node identifier="n-3" elementRef="el-iface" x="620" y="20" w="200" h="80"/>
+        <connection identifier="c-1" relationshipRef="rel-1" source="{conn_src}" target="{conn_tgt}"/>
+        <connection identifier="c-2" relationshipRef="rel-2" source="n-3" target="n-1"/>
       </view>
     </diagrams>
   </views>
@@ -179,11 +209,25 @@ def _build_valid_tier_l_repo(root: Path) -> Path:
         spec_dir.mkdir(parents=True)
         (spec_dir / "spec.md").write_text(f"# Capability {i}\n", encoding="utf-8")
 
-    # 6 JSON schemas (copy real schemas from live repo)
+    # 7 JSON schemas (copy real schemas from live repo; ensure nat_policies.schema.json exists in fixture)
     schemas_dir = root / "specs" / "schemas"
     schemas_dir.mkdir(parents=True)
     for schema_file in (REPO_ROOT / "specs" / "schemas").glob("*.json"):
         (schemas_dir / schema_file.name).write_text(schema_file.read_text(encoding="utf-8"), encoding="utf-8")
+    nat_schema = schemas_dir / "nat_policies.schema.json"
+    if not nat_schema.is_file():
+        nat_schema.write_text(
+            json.dumps(
+                {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "title": "Platform-Agnostic NAT Policies",
+                    "type": "object",
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
 
     # PoC structure: 6 exporter modules, 3 drivers, topology with 8 vendors, 5 OPA guardrails
     poc_src = root / "poc" / "aerleon_multivendor" / "src"
@@ -283,13 +327,26 @@ def test_mutation_injecting_foreignobject_or_missing_svg_fails_loudly(tmp_path: 
     assert any("Missing rendered SVG" in e for e in parity_errors)
 
 
-def test_mutation_injecting_rfc1918_lab_ip_fails_loudly(tmp_path: Path) -> None:
+@pytest.mark.parametrize("rfc1918_ip", ["192.168.1.10", "10.10.1.5", "172.16.0.1"])
+def test_mutation_injecting_rfc1918_lab_ip_fails_loudly(tmp_path: Path, rfc1918_ip: str) -> None:
     repo = _build_valid_tier_l_repo(tmp_path)
     readme = repo / "docs" / "architecture" / "README.md"
-    readme.write_text(readme.read_text(encoding="utf-8") + "\nLab gateway: 192.168.1.10\n", encoding="utf-8")
+    readme.write_text(readme.read_text(encoding="utf-8") + f"\nLab gateway: {rfc1918_ip}\n", encoding="utf-8")
 
     errors = verify_architecture_drift(repo)
-    assert any("192.168.1.10" in e for e in errors)
+    assert any(rfc1918_ip in e for e in errors)
+
+
+def test_mutation_svg_u2194_and_privacy_leak_fail_loudly(tmp_path: Path) -> None:
+    repo = _build_valid_tier_l_repo(tmp_path)
+    svg = repo / "docs" / "architecture" / "diagrams" / "c4" / "c4_context.svg"
+    svg.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg"><text>A \u2194 B ' + '/' + 'Users/devuser/repo</text></svg>',
+        encoding="utf-8",
+    )
+    errors = verify_architecture_drift(repo)
+    assert any("U+2194" in e for e in errors)
+    assert any("leak" in e.lower() for e in errors)
 
 
 @pytest.mark.parametrize(
@@ -394,6 +451,160 @@ def test_mutation_archimate_proprietary_namespace_fails_loudly(tmp_path: Path) -
 
     errors = verify_architecture_drift(repo)
     assert any("Proprietary XML namespace" in e for e in errors)
+
+
+def test_mutation_archimate_mismatched_connection_endpoints_fails_loudly(tmp_path: Path) -> None:
+    repo = _build_valid_tier_l_repo(tmp_path)
+    xml_file = repo / "docs" / "architecture" / "archimate" / "enterprise_model.xml"
+    xml_file.write_text(_valid_archimate_xml(mismatch_connection_endpoints=True), encoding="utf-8")
+
+    errors = verify_architecture_drift(repo)
+    assert any("does not match relationship" in e for e in errors)
+
+
+def test_mutation_archimate_application_interface_missing_property_fails_loudly(tmp_path: Path) -> None:
+    repo = _build_valid_tier_l_repo(tmp_path)
+    xml_file = repo / "docs" / "architecture" / "archimate" / "enterprise_model.xml"
+    xml_file.write_text(_valid_archimate_xml(omit_iface_prop="verification_gate"), encoding="utf-8")
+
+    errors = verify_architecture_drift(repo)
+    assert any("Core ApplicationInterface" in e and "verification_gate" in e for e in errors)
+
+
+def test_mutation_missing_enforcement_routing_plan_fails_loudly(tmp_path: Path) -> None:
+    repo = _build_valid_tier_l_repo(tmp_path)
+    plan_file = repo / "poc" / "aerleon_multivendor" / "output" / "enforcement_routing_plan.json"
+    plan_file.unlink()
+
+    errors = verify_architecture_drift(repo)
+    assert any("Missing required schema-validated data file" in e and "enforcement_routing_plan.json" in e for e in errors)
+
+
+def test_export_publications_dry_run_exits_zero() -> None:
+    export_script = REPO_ROOT / "scripts" / "export_publications.py"
+    if not export_script.is_file():
+        pytest.skip("scripts/export_publications.py is not present in the public mirror")
+    proc = subprocess.run(
+        [sys.executable, str(export_script), "--dry-run"],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, f"export_publications.py --dry-run failed:\n{proc.stdout}\n{proc.stderr}"
+
+
+def test_export_publications_preserves_git_remote_and_uses_rfc5737(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    export_script = REPO_ROOT / "scripts" / "export_publications.py"
+    if not export_script.is_file():
+        pytest.skip("scripts/export_publications.py is not present in the public mirror")
+
+    import export_publications as exp  # noqa: E402
+
+    # C-2: verify RFC 5737 TEST-NET-1 replacement instead of live routable 198.51.200.x
+    assert exp.sanitize_text("Host 10.60.2.15", True, include_prose_ips=True) == "Host 192.0.2.15"
+    # H-5: verify copy_and_sanitize_file defaults to include_prose_ips=False
+    sample_src = tmp_path / "src_repo"
+    sample_out = tmp_path / "out_repo"
+    (sample_src / "scripts").mkdir(parents=True)
+    (sample_src / "scripts" / "demo.py").write_text("IP = '10.60.2.15'\n", encoding="utf-8")
+    monkeypatch.setattr(exp, "ROOT_DIR", sample_src)
+    exp.copy_and_sanitize_file("scripts/demo.py", sample_out, is_public=True)
+    assert (sample_out / "scripts" / "demo.py").read_text(encoding="utf-8") == "IP = '10.60.2.15'\n"
+
+    # C-1: verify export_git_repository preserves existing .git history and origin remote
+    docs_dir = sample_src / "docs"
+    assets_dir = docs_dir / "assets"
+    docs_dir.mkdir(parents=True)
+    assets_dir.mkdir(parents=True)
+    (docs_dir / "doc1.md").write_text("# Doc 1\nInitial content.\n", encoding="utf-8")
+
+    pub_dir = tmp_path / "published"
+    monkeypatch.setattr(exp, "DOCS_DIR", docs_dir)
+    monkeypatch.setattr(exp, "ASSETS_DIR", assets_dir)
+    monkeypatch.setattr(exp, "DIAGRAMS_DIR", docs_dir / "diagrams")
+    monkeypatch.setattr(exp, "SCRIPTS_DIR", sample_src / "scripts")
+    monkeypatch.setattr(exp, "OUTPUT_DIR", pub_dir)
+
+    cfg = {
+        "type": "git-repository",
+        "sanitize": True,
+        "title": "Test Export",
+        "description": "Test",
+        "documents": ["doc1.md"],
+    }
+    exp.export_git_repository("test-repo", cfg)
+    repo_dir = pub_dir / "test-repo"
+    subprocess.run(
+        ["git", "remote", "add", "origin", "https://example.com/org/test-repo.git"],
+        cwd=repo_dir,
+        check=True,
+    )
+
+    # Re-export after updating doc -> must keep origin remote and increment commit count to 2
+    (docs_dir / "doc1.md").write_text("# Doc 1\nUpdated content.\n", encoding="utf-8")
+    exp.export_git_repository("test-repo", cfg)
+
+    remote_url = subprocess.check_output(
+        ["git", "remote", "get-url", "origin"], cwd=repo_dir, text=True
+    ).strip()
+    commit_count = int(
+        subprocess.check_output(["git", "rev-list", "--count", "HEAD"], cwd=repo_dir, text=True).strip()
+    )
+    assert remote_url == "https://example.com/org/test-repo.git"
+    assert commit_count == 2
+
+
+def test_status_summary_discovers_uncommented_opa_deny_rules_and_dynamic_heading(tmp_path: Path) -> None:
+    repo = _build_valid_tier_l_repo(tmp_path)
+    before_count = len(status_gen._discover_opa_guardrails(repo))
+    assert before_count >= 6
+    rego_file = repo / "poc" / "aerleon_multivendor" / "policies" / "guardrails.rego"
+    rego_file.write_text(
+        rego_file.read_text(encoding="utf-8")
+        + '\ndeny contains msg if {\n    input.port == 3389\n    msg := "RDP_FORBIDDEN: RDP is blocked."\n}\n',
+        encoding="utf-8",
+    )
+    md = status_gen.generate_summary_markdown(repo)
+    assert f"| OPA Rego Hard-Deny Guardrails | {before_count + 1} |" in md
+    assert "`RDP_FORBIDDEN`" in md
+    assert "`docs/architecture/**/*.puml`" in md
+    assert "`poc/aerleon_multivendor/src/{aws,azure,checkpoint,cisco,nsxt,paloalto}_exporter.py`" in md
+    assert "## 2. Multi-Vendor Policy Exporters (6 Modules / 8 Platforms)" in md
+
+
+def test_pdf_builder_preflight_and_dynamic_adr_range(tmp_path: Path) -> None:
+    import build_architecture_pdf as pdf_builder  # noqa: E402
+
+    chapters = [
+        Path("arc42_architecture.md"),
+        Path("ADR-001-first.md"),
+        Path("ADR-012-twelfth.md"),
+    ]
+    assert pdf_builder.compute_adr_range(chapters) == "ADR-001 through ADR-012"
+
+    arch = tmp_path / "arch"
+    adr_dir = arch / "adr"
+    pdf_dir = arch / "pdf"
+    adr_dir.mkdir(parents=True)
+    pdf_dir.mkdir(parents=True)
+    css = pdf_dir / "print.css"
+    css.write_text("body { margin: 0; }\n", encoding="utf-8")
+    for fname in (
+        "arc42_architecture.md",
+        "state_transitions_and_threats.md",
+        "status_and_capability_summary.md",
+    ):
+        (arch / fname).write_text(f"# {fname}\n", encoding="utf-8")
+    (adr_dir / "README.md").write_text("# ADRs\n", encoding="utf-8")
+    (adr_dir / "ADR-001-test.md").write_text("# ADR-001\n", encoding="utf-8")
+    (adr_dir / "ADR-009-test.md").write_text("# ADR-009\n", encoding="utf-8")
+
+    assert pdf_builder.main(["--arch-dir", str(arch), "--css", str(css), "--preflight-only"]) == 0
+
+    # Inject U+2194 arrow -> --preflight-only must fail non-zero
+    (arch / "arc42_architecture.md").write_text("# Bad A \u2194 B\n", encoding="utf-8")
+    assert pdf_builder.main(["--arch-dir", str(arch), "--css", str(css), "--preflight-only"]) == 1
 
 
 # ---------------------------------------------------------------------------

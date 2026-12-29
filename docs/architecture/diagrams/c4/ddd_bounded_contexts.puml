@@ -18,7 +18,7 @@ package "BC-1: Marketplace & Subscription Context" as bc1 #DBEAFE;line:1D4ED8 {
 }
 
 package "BC-2: Policy Governance & Guardrail Context" as bc2 #FEE2E2;line:B91C1C {
-  rectangle "<b>Aggregates & Value Objects</b>\n- GuardrailPolicySet (guardrails.rego)\n- WasmPolicyBundle (policy.wasm, < 1ms)\n- EmergencyOverride (Break-Glass Flag)\n<i>Controls: 5 Hard Deny Invariants</i>" as bc2_c #FFFFFF;line:FCA5A5
+  rectangle "<b>Aggregates & Value Objects</b>\n- GuardrailPolicySet (guardrails.rego)\n- WasmPolicyBundle (policy.wasm, < 1ms)\n- EmergencyOverride (RBAC Drop-Only)\n<i>Controls: 6 Hard Deny Invariants</i>" as bc2_c #FFFFFF;line:FCA5A5
 }
 
 package "BC-3: SSoT & Topology Routing Context" as bc3 #D1FAE5;line:047857 {

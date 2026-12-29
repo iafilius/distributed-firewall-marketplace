@@ -6,21 +6,149 @@
   "stateful": true,
   "tcp_strict": true,
   "locked": false,
+  "scope": [
+    "/infra/domains/default/groups/grp-billing-cluster",
+    "/infra/domains/default/groups/vip-payment-prod",
+    "/infra/domains/default/groups/net-corp-auth-eu",
+    "/infra/domains/default/groups/net-secops-telemetry"
+  ],
   "comments": "Automated Policy generated from Agnostic Marketplace State",
+  "groups": [
+    {
+      "resource_type": "Group",
+      "id": "grp-billing-cluster",
+      "display_name": "grp_billing_cluster",
+      "description": "Billing Application Cluster",
+      "path": "/infra/domains/default/groups/grp-billing-cluster",
+      "expression": [
+        {
+          "resource_type": "IPAddressExpression",
+          "ip_addresses": [
+            "10.100.1.10/32",
+            "10.100.1.11/32"
+          ]
+        }
+      ]
+    },
+    {
+      "resource_type": "Group",
+      "id": "vip-payment-prod",
+      "display_name": "vip_payment_prod",
+      "description": "Payment Service Virtual IP",
+      "path": "/infra/domains/default/groups/vip-payment-prod",
+      "expression": [
+        {
+          "resource_type": "IPAddressExpression",
+          "ip_addresses": [
+            "10.200.5.50/32"
+          ]
+        }
+      ]
+    },
+    {
+      "resource_type": "Group",
+      "id": "net-corp-auth-eu",
+      "display_name": "net_corp_auth_eu",
+      "description": "Authentication Services Subnet",
+      "path": "/infra/domains/default/groups/net-corp-auth-eu",
+      "expression": [
+        {
+          "resource_type": "IPAddressExpression",
+          "ip_addresses": [
+            "10.50.0.0/24"
+          ]
+        }
+      ]
+    },
+    {
+      "resource_type": "Group",
+      "id": "net-secops-telemetry",
+      "display_name": "net_secops_telemetry",
+      "description": "SecOps Monitoring Subnet",
+      "path": "/infra/domains/default/groups/net-secops-telemetry",
+      "expression": [
+        {
+          "resource_type": "IPAddressExpression",
+          "ip_addresses": [
+            "172.16.10.0/24"
+          ]
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "resource_type": "Service",
+      "id": "svc-https-443",
+      "display_name": "svc_https_443",
+      "description": "Standard HTTPS",
+      "path": "/infra/services/svc-https-443",
+      "service_entries": [
+        {
+          "resource_type": "L4PortSetServiceEntry",
+          "id": "svc-https-443-entry",
+          "display_name": "svc_https_443",
+          "l4_protocol": "TCP",
+          "destination_ports": [
+            "443"
+          ]
+        }
+      ]
+    },
+    {
+      "resource_type": "Service",
+      "id": "svc-ldaps-636",
+      "display_name": "svc_ldaps_636",
+      "description": "Secure Directory LDAP",
+      "path": "/infra/services/svc-ldaps-636",
+      "service_entries": [
+        {
+          "resource_type": "L4PortSetServiceEntry",
+          "id": "svc-ldaps-636-entry",
+          "display_name": "svc_ldaps_636",
+          "l4_protocol": "TCP",
+          "destination_ports": [
+            "636"
+          ]
+        }
+      ]
+    },
+    {
+      "resource_type": "Service",
+      "id": "svc-prom-node-9100",
+      "display_name": "svc_prom_node_9100",
+      "description": "Prometheus Node Exporter",
+      "path": "/infra/services/svc-prom-node-9100",
+      "service_entries": [
+        {
+          "resource_type": "L4PortSetServiceEntry",
+          "id": "svc-prom-node-9100-entry",
+          "display_name": "svc_prom_node_9100",
+          "l4_protocol": "TCP",
+          "destination_ports": [
+            "9100"
+          ]
+        }
+      ]
+    }
+  ],
   "rules": [
     {
       "id": "billing-to-payment-api",
       "display_name": "Billing_To_Payment_API",
       "sequence_number": 10,
       "source_groups": [
-        "10.100.1.10/32",
-        "10.100.1.11/32"
+        "/infra/domains/default/groups/grp-billing-cluster"
       ],
       "destination_groups": [
-        "10.200.5.50/32"
+        "/infra/domains/default/groups/vip-payment-prod"
       ],
       "services": [
-        "/policy/api/v1/infra/services/svc_https_443"
+        "/infra/services/svc-https-443"
+      ],
+      "scope": [
+        "/infra/domains/default/groups/grp-billing-cluster",
+        "/infra/domains/default/groups/vip-payment-prod"
       ],
       "action": "ALLOW",
       "logged": true,
@@ -33,15 +161,19 @@
       "display_name": "Workload_Authentication_Access",
       "sequence_number": 20,
       "source_groups": [
-        "10.100.1.10/32",
-        "10.100.1.11/32",
-        "10.200.5.50/32"
+        "/infra/domains/default/groups/grp-billing-cluster",
+        "/infra/domains/default/groups/vip-payment-prod"
       ],
       "destination_groups": [
-        "10.50.0.0/24"
+        "/infra/domains/default/groups/net-corp-auth-eu"
       ],
       "services": [
-        "/policy/api/v1/infra/services/svc_ldaps_636"
+        "/infra/services/svc-ldaps-636"
+      ],
+      "scope": [
+        "/infra/domains/default/groups/grp-billing-cluster",
+        "/infra/domains/default/groups/vip-payment-prod",
+        "/infra/domains/default/groups/net-corp-auth-eu"
       ],
       "action": "ALLOW",
       "logged": true,
@@ -54,15 +186,19 @@
       "display_name": "SecOps_Telemetry_Scrape",
       "sequence_number": 30,
       "source_groups": [
-        "172.16.10.0/24"
+        "/infra/domains/default/groups/net-secops-telemetry"
       ],
       "destination_groups": [
-        "10.100.1.10/32",
-        "10.100.1.11/32",
-        "10.200.5.50/32"
+        "/infra/domains/default/groups/grp-billing-cluster",
+        "/infra/domains/default/groups/vip-payment-prod"
       ],
       "services": [
-        "/policy/api/v1/infra/services/svc_prom_node_9100"
+        "/infra/services/svc-prom-node-9100"
+      ],
+      "scope": [
+        "/infra/domains/default/groups/net-secops-telemetry",
+        "/infra/domains/default/groups/grp-billing-cluster",
+        "/infra/domains/default/groups/vip-payment-prod"
       ],
       "action": "ALLOW",
       "logged": true,
@@ -82,6 +218,12 @@
       ],
       "services": [
         "ANY"
+      ],
+      "scope": [
+        "/infra/domains/default/groups/grp-billing-cluster",
+        "/infra/domains/default/groups/vip-payment-prod",
+        "/infra/domains/default/groups/net-corp-auth-eu",
+        "/infra/domains/default/groups/net-secops-telemetry"
       ],
       "action": "DROP",
       "logged": true,

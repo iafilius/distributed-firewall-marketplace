@@ -8,13 +8,13 @@
 | Architecture Layer / Dimension | Live Count | Source Location |
 | :--- | :---: | :--- |
 | MADR 4.0 Architecture Decision Records | 7 | `docs/architecture/adr/ADR-*.md` |
-| Pure-Vector PlantUML Diagrams | 9 | `docs/architecture/diagrams/**/*.puml` |
+| Pure-Vector PlantUML Diagrams | 9 | `docs/architecture/**/*.puml` |
 | ArchiMate 3.2 Open Exchange XML Models | 1 | `docs/architecture/archimate/*.xml` |
 | OpenSpec Capability Specifications | 11 | `openspec/specs/*/spec.md` |
-| Executable JSON Schemas (Draft 2020-12) | 6 | `specs/schemas/*.json` |
-| OPA Rego Hard-Deny Guardrails | 6 | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Executable JSON Schemas (Draft 2020-12) | 7 | `specs/schemas/*.json` |
+| OPA Rego Hard-Deny Guardrails | 20 | `poc/aerleon_multivendor/policies/guardrails.rego` |
 | Pluggable Enforcement Drivers (`IEnforcementDriver`) | 3 | `poc/aerleon_multivendor/src/drivers/` |
-| Multi-Vendor Exporter Modules | 6 | `poc/aerleon_multivendor/src/*_exporter.py` |
+| Multi-Vendor Exporter Modules | 6 | `poc/aerleon_multivendor/src/{aws,azure,checkpoint,cisco,nsxt,paloalto}_exporter.py` |
 | Targeted Enforcement Platforms | 8 | `poc/aerleon_multivendor/data/routing_topology.json` |
 
 ## 2. Multi-Vendor Policy Exporters (6 Modules / 8 Platforms)
@@ -40,18 +40,33 @@
 
 | Guardrail Rule | Violation Code | Source |
 | :--- | :--- | :--- |
-| Guardrail 1: Environment Isolation (Sandbox cannot talk to Production/PCI) | `ENVIRONMENT_ISOLATION_VIOLATION` | `poc/aerleon_multivendor/policies/guardrails.rego` |
-| Guardrail 2: Ban Cleartext / Insecure Protocols in Core & PCI Zones | `CLEARTEXT_PROTOCOL_FORBIDDEN` | `poc/aerleon_multivendor/policies/guardrails.rego` |
-| Guardrail 3: Blast Radius Limit (Overly broad wildcard subnets) | `BLAST_RADIUS_VIOLATION` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Deny Rule #1: INVALID_ZONE | `INVALID_ZONE` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Deny Rule #2: INVALID_ZONE | `INVALID_ZONE` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Deny Rule #3: MISSING_REQUIRED_FIELD | `MISSING_REQUIRED_FIELD` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Deny Rule #4: MISSING_REQUIRED_FIELD | `MISSING_REQUIRED_FIELD` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Deny Rule #5: INVALID_FIELD_TYPE | `INVALID_FIELD_TYPE` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Deny Rule #6: INVALID_ACTION | `INVALID_ACTION` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Deny Rule #7: INVALID_PROTOCOL | `INVALID_PROTOCOL` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Deny Rule #8: INVALID_PROTOCOL | `INVALID_PROTOCOL` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Deny Rule #9: INVALID_PORT | `INVALID_PORT` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Deny Rule #10: INVALID_PORT | `INVALID_PORT` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Deny Rule #11: INVALID_TTL | `INVALID_TTL` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Deny Rule #12: INVALID_CIDR | `INVALID_CIDR` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Deny Rule #13: INVALID_CIDR | `INVALID_CIDR` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Guardrail 1: Environment Isolation (Bidirectional Sandbox <-> Production/PCI Isolation) | `ENVIRONMENT_ISOLATION_VIOLATION` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Guardrail 2: Ban Cleartext / Insecure Protocols Across All Production Zones | `CLEARTEXT_PROTOCOL_FORBIDDEN` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Guardrail 3: Blast Radius Limit (Overly Broad Source or Destination CIDRs) | `BLAST_RADIUS_VIOLATION` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Deny Rule #17: BLAST_RADIUS_VIOLATION | `BLAST_RADIUS_VIOLATION` | `poc/aerleon_multivendor/policies/guardrails.rego` |
 | Guardrail 4: Ephemeral TTL Lease Duration Limit for Sandbox | `TTL_LIMIT_EXCEEDED` | `poc/aerleon_multivendor/policies/guardrails.rego` |
 | Guardrail 5: Production leases must have a valid Ticket Reference | `COMPLIANCE_ERROR` | `poc/aerleon_multivendor/policies/guardrails.rego` |
-| Guardrail 6: Emergency Break-Glass RBAC Enforcement (Prevents Privilege Escalation) | `BREAKGLASS_RBAC_VIOLATION` | `poc/aerleon_multivendor/policies/guardrails.rego` |
+| Guardrail 6: Emergency Break-Glass RBAC & Drop-Only Quarantine Enforcement | `BREAKGLASS_RBAC_VIOLATION` | `poc/aerleon_multivendor/policies/guardrails.rego` |
 
 ## 5. Executable Contract Schemas (JSON Schema Draft 2020-12)
 
 | Schema File | Contract Title |
 | :--- | :--- |
 | `specs/schemas/enforcement_routing_plan.schema.json` | Two-Tier Enforcement Routing Plan |
+| `specs/schemas/nat_policies.schema.json` | Platform-Agnostic Perimeter NAT Policy Definitions |
 | `specs/schemas/networks.schema.json` | Platform-Agnostic Network Definitions (Aerleon Compatible) |
 | `specs/schemas/opa_request_input.schema.json` | OPA Guardrail Self-Service Connectivity Request Input |
 | `specs/schemas/policies.schema.json` | Platform-Agnostic Firewall Access Policies (Aerleon Compatible) |

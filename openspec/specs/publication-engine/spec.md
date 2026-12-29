@@ -13,7 +13,7 @@ The publication engine SHALL support a declarative configuration dictionary defi
 - **THEN** the engine reads the target definitions and executes all configured export tasks, including standalone Git repositories (with the universal whitepaper exported for public targets), Dev.to articles, and Medium.com publication packages
 
 ### Requirement: Automated Regex Sanitization and Redaction
-The publication engine SHALL apply target-specific regex sanitization rules to redact proprietary corporate names, internal portal identifiers (such as "Developer Portal Marketplace" to "Developer Portal Marketplace"), internal compliance frameworks (such as "Zero-Trust" to "Zero-Trust"), replace internal IP subnets with RFC 5737 documentation ranges, and scrub internal communication handles across Markdown body text, YAML frontmatter, Mermaid `.mmd` sources, and `.svg` vector diagrams for all public-facing targets while preserving internal details for corporate targets.
+The publication engine SHALL apply target-specific regex sanitization rules to redact proprietary corporate names, internal portal codenames, internal compliance acronyms, and internal on-call channel handles configured in the private sanitization blocklist, and rewrite prose IP addresses to RFC 5737 ranges across Markdown, frontmatter, Mermaid `.mmd`, and `.svg` files for public targets while preserving internal corporate targets.
 
 #### Scenario: Public vs internal sanitization
 - **WHEN** exporting a document to a public target
@@ -66,4 +66,4 @@ The publication engine SHALL execute a post-export verification check across all
 
 #### Scenario: Post-export zero-leak assertion
 - **WHEN** `scripts/export_publications.py` completes exporting public targets
-- **THEN** the verification scan checks all exported public files for forbidden patterns (`Enterprise`, `Organization`, `\bNN\b`, `Developer Portal Marketplace`, `Zero-Trust`, `Financial Regulator`, `#secops-channel`) and fails with a non-zero exit code if any match is found
+- **THEN** the verification scan checks all exported public files against the private sanitization blocklist (covering proprietary corporate names, internal portal codenames, internal compliance acronyms, regulatory identifiers, and internal on-call channel handles) and fails with a non-zero exit code if any match is found

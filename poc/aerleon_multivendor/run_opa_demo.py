@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Enterprise Network Security Governance & OPA Guardrails Demo
-Showcases 5 diverse self-service connectivity scenarios, OPA evaluation,
+Showcases 6 diverse self-service connectivity scenarios, OPA evaluation,
 Two-Tier Path Resolution, and real-time WebAssembly (.wasm) compilation.
 """
 
@@ -32,7 +32,7 @@ def run_demo():
     evaluator = OpaGuardrailEvaluator(rego_path)
     router = TopologyRouter(topology_path)
 
-    # 5 Rich Enterprise Demo Scenarios
+    # 6 Rich Enterprise Demo Scenarios
     scenarios = [
         {
             "id": "DEMO-SCENARIO-01",
@@ -118,6 +118,7 @@ def run_demo():
                 "provider_zone": "ZONE_AWS_PROD",
                 "protocol": "IP",
                 "port": 0,
+                "action": "DROP",
                 "lease_duration_days": 1,
                 "is_emergency_quarantine": True,
                 "ticket_ref": "INCIDENT-0099",
@@ -136,6 +137,7 @@ def run_demo():
                 "provider_zone": "ZONE_AWS_PROD",
                 "protocol": "TCP",
                 "port": 443,
+                "action": "DROP",
                 "lease_duration_days": 1,
                 "is_emergency_quarantine": True,
                 "auth_context": {

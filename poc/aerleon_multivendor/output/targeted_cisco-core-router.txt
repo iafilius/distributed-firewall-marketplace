@@ -5,23 +5,19 @@
 ! ===================================================================
 ip access-list extended ACL_CISCO_CORE_ROUTER
 !
- remark [Rule] ns-aws-billing-to-sap-erp: Hybrid Cloud: AWS Billing syncing transactions with On-Prem SAP ERP
+ remark [Rule] ns-aws-billing-to-sap-erp: Hybrid Cloud: AWS Billing syncing transactions with On-Prem SAP ER
  permit tcp host 10.100.1.10 host 10.60.1.50 eq 3300 log
  permit tcp host 10.100.1.11 host 10.60.1.50 eq 3300 log
 !
- remark [Rule] ns-sap-erp-to-us-mainframe: Transatlantic WAN: On-Prem SAP synchronizing with US Legacy Mainframe DB2
+ remark [Rule] ns-sap-erp-to-us-mainframe: Transatlantic WAN: On-Prem SAP synchronizing with US Legacy Mainf
  permit tcp host 10.60.1.50 host 192.168.100.50 eq 3270 log
 !
  remark [Rule] ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD
- permit tcp host 10.100.1.10 10.50.0.0 0.0.0.255 eq 636 log
- permit tcp host 10.100.1.11 10.50.0.0 0.0.0.255 eq 636 log
- permit tcp host 10.200.1.50 10.50.0.0 0.0.0.255 eq 636 log
  permit tcp host 10.60.1.50 10.50.0.0 0.0.0.255 eq 636 log
 !
- remark [Rule] ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environments
- permit tcp 172.16.10.0 0.0.0.255 host 10.100.1.10 eq 9100 log
- permit tcp 172.16.10.0 0.0.0.255 host 10.100.1.11 eq 9100 log
- permit tcp 172.16.10.0 0.0.0.255 host 10.200.1.50 eq 9100 log
+ remark [Rule] ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environme
  permit tcp 172.16.10.0 0.0.0.255 host 10.60.1.50 eq 9100 log
- permit tcp 172.16.10.0 0.0.0.255 host 192.168.100.50 eq 9100 log
+!
+ remark [Rule] default-deny-all: Zero-Trust Implicit Drop Baseline
+ deny ip any any log
 !

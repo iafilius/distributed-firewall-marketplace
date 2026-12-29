@@ -15,10 +15,16 @@
           },
           "RuleOptions": [
             {
-              "Keyword": "sid:100001"
+              "Keyword": "sid",
+              "Settings": [
+                "100001"
+              ]
             },
             {
-              "Keyword": "msg:\"ns-aws-billing-to-azure-payment: Cross-Cloud Transit: AWS Billing calling Azure Payment Gateway API\""
+              "Keyword": "msg",
+              "Settings": [
+                "\"ns-aws-billing-to-azure-payment: Cross-Cloud Transit: AWS Billing calling Azure Payment Gateway API\""
+              ]
             }
           ]
         },
@@ -34,10 +40,16 @@
           },
           "RuleOptions": [
             {
-              "Keyword": "sid:100001"
+              "Keyword": "sid",
+              "Settings": [
+                "100002"
+              ]
             },
             {
-              "Keyword": "msg:\"ns-aws-billing-to-azure-payment: Cross-Cloud Transit: AWS Billing calling Azure Payment Gateway API\""
+              "Keyword": "msg",
+              "Settings": [
+                "\"ns-aws-billing-to-azure-payment: Cross-Cloud Transit: AWS Billing calling Azure Payment Gateway API\""
+              ]
             }
           ]
         },
@@ -53,10 +65,16 @@
           },
           "RuleOptions": [
             {
-              "Keyword": "sid:100002"
+              "Keyword": "sid",
+              "Settings": [
+                "100003"
+              ]
             },
             {
-              "Keyword": "msg:\"ns-aws-billing-to-sap-erp: Hybrid Cloud: AWS Billing syncing transactions with On-Prem SAP ERP\""
+              "Keyword": "msg",
+              "Settings": [
+                "\"ns-aws-billing-to-sap-erp: Hybrid Cloud: AWS Billing syncing transactions with On-Prem SAP ERP\""
+              ]
             }
           ]
         },
@@ -72,10 +90,16 @@
           },
           "RuleOptions": [
             {
-              "Keyword": "sid:100002"
+              "Keyword": "sid",
+              "Settings": [
+                "100004"
+              ]
             },
             {
-              "Keyword": "msg:\"ns-aws-billing-to-sap-erp: Hybrid Cloud: AWS Billing syncing transactions with On-Prem SAP ERP\""
+              "Keyword": "msg",
+              "Settings": [
+                "\"ns-aws-billing-to-sap-erp: Hybrid Cloud: AWS Billing syncing transactions with On-Prem SAP ERP\""
+              ]
             }
           ]
         },
@@ -91,10 +115,16 @@
           },
           "RuleOptions": [
             {
-              "Keyword": "sid:100003"
+              "Keyword": "sid",
+              "Settings": [
+                "100005"
+              ]
             },
             {
-              "Keyword": "msg:\"ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD\""
+              "Keyword": "msg",
+              "Settings": [
+                "\"ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD\""
+              ]
             }
           ]
         },
@@ -110,48 +140,16 @@
           },
           "RuleOptions": [
             {
-              "Keyword": "sid:100003"
+              "Keyword": "sid",
+              "Settings": [
+                "100006"
+              ]
             },
             {
-              "Keyword": "msg:\"ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD\""
-            }
-          ]
-        },
-        {
-          "Action": "PASS",
-          "Header": {
-            "Protocol": "TCP",
-            "Source": "10.200.1.50/32",
-            "SourcePort": "ANY",
-            "Direction": "FORWARD",
-            "Destination": "10.50.0.0/24",
-            "DestinationPort": "636"
-          },
-          "RuleOptions": [
-            {
-              "Keyword": "sid:100003"
-            },
-            {
-              "Keyword": "msg:\"ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD\""
-            }
-          ]
-        },
-        {
-          "Action": "PASS",
-          "Header": {
-            "Protocol": "TCP",
-            "Source": "10.60.1.50/32",
-            "SourcePort": "ANY",
-            "Direction": "FORWARD",
-            "Destination": "10.50.0.0/24",
-            "DestinationPort": "636"
-          },
-          "RuleOptions": [
-            {
-              "Keyword": "sid:100003"
-            },
-            {
-              "Keyword": "msg:\"ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD\""
+              "Keyword": "msg",
+              "Settings": [
+                "\"ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD\""
+              ]
             }
           ]
         },
@@ -167,10 +165,16 @@
           },
           "RuleOptions": [
             {
-              "Keyword": "sid:100004"
+              "Keyword": "sid",
+              "Settings": [
+                "100007"
+              ]
             },
             {
-              "Keyword": "msg:\"ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environments\""
+              "Keyword": "msg",
+              "Settings": [
+                "\"ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environments\""
+              ]
             }
           ]
         },
@@ -186,67 +190,41 @@
           },
           "RuleOptions": [
             {
-              "Keyword": "sid:100004"
+              "Keyword": "sid",
+              "Settings": [
+                "100008"
+              ]
             },
             {
-              "Keyword": "msg:\"ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environments\""
+              "Keyword": "msg",
+              "Settings": [
+                "\"ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environments\""
+              ]
             }
           ]
         },
         {
-          "Action": "PASS",
+          "Action": "DROP",
           "Header": {
-            "Protocol": "TCP",
-            "Source": "172.16.10.0/24",
+            "Protocol": "IP",
+            "Source": "0.0.0.0/0",
             "SourcePort": "ANY",
             "Direction": "FORWARD",
-            "Destination": "10.200.1.50/32",
-            "DestinationPort": "9100"
+            "Destination": "0.0.0.0/0",
+            "DestinationPort": "ANY"
           },
           "RuleOptions": [
             {
-              "Keyword": "sid:100004"
+              "Keyword": "sid",
+              "Settings": [
+                "100009"
+              ]
             },
             {
-              "Keyword": "msg:\"ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environments\""
-            }
-          ]
-        },
-        {
-          "Action": "PASS",
-          "Header": {
-            "Protocol": "TCP",
-            "Source": "172.16.10.0/24",
-            "SourcePort": "ANY",
-            "Direction": "FORWARD",
-            "Destination": "10.60.1.50/32",
-            "DestinationPort": "9100"
-          },
-          "RuleOptions": [
-            {
-              "Keyword": "sid:100004"
-            },
-            {
-              "Keyword": "msg:\"ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environments\""
-            }
-          ]
-        },
-        {
-          "Action": "PASS",
-          "Header": {
-            "Protocol": "TCP",
-            "Source": "172.16.10.0/24",
-            "SourcePort": "ANY",
-            "Direction": "FORWARD",
-            "Destination": "192.168.100.50/32",
-            "DestinationPort": "9100"
-          },
-          "RuleOptions": [
-            {
-              "Keyword": "sid:100004"
-            },
-            {
-              "Keyword": "msg:\"ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environments\""
+              "Keyword": "msg",
+              "Settings": [
+                "\"default-deny-all: Zero-Trust Implicit Drop Baseline\""
+              ]
             }
           ]
         }
@@ -255,6 +233,6 @@
   },
   "RuleGroupName": "RG-AWS-NETWORK-FIREWALL-EU",
   "Type": "STATEFUL",
-  "Capacity": 130,
+  "Capacity": 100,
   "Description": "Automated AWS Network Firewall Stateful Policy for enterprise_mesh_security_policy_aws-network-firewall-eu"
 }

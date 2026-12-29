@@ -8,9 +8,8 @@ and automates 30-day dormant rule pruning (Zombie Lease Pruning).
 ==============================================================================
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Optional
-from datetime import datetime
+from dataclasses import dataclass
+from typing import List
 from .base import ConnectionState, FlowTelemetryResult, ServiceSubscriptionLease
 from .manager import EnforcementManager
 
@@ -62,36 +61,48 @@ class TelemetryEngine:
                 recommendation="Verify that the lease has been approved in Backstage."
             )
 
-        total_packets = sum(r.packets_transferred for r in telemetry_results)
-        avg_latency = (
-            sum(r.latency_ms for r in telemetry_results) / len(telemetry_results)
-            if telemetry_results else 0.0
-        )
+        # Across serial hops, effective end-to-end packets is bounded by the
+        # bottleneck hop (min), and inspection latency accumulates additively (sum).
+        effective_packets = min(r.packets_transferred for r in telemetry_results)
+        cumulative_latency = sum(r.latency_ms for r in telemetry_results)
 
         has_drops = any(r.state == ConnectionState.DROPPED for r in telemetry_results)
-        is_dormant = all(r.state == ConnectionState.DORMANT for r in telemetry_results)
+        has_unreachable = any(r.state == ConnectionState.UNREACHABLE for r in telemetry_results)
+        all_dormant = all(r.state == ConnectionState.DORMANT for r in telemetry_results)
+        all_established = all(r.state == ConnectionState.ESTABLISHED for r in telemetry_results)
 
         if has_drops:
             overall_health = "CRITICAL_DROP"
             summary = "Packet drops detected at one or more enforcement points on the packet path."
             recommendation = "Review security guardrails and host packet filter logs."
-        elif is_dormant or total_packets == 0:
+        elif has_unreachable:
+            overall_health = "UNREACHABLE"
+            summary = "One or more enforcement hops on the packet path are unreachable."
+            recommendation = "Verify control-plane connectivity and L3 underlay reachability."
+        elif all_dormant or (all_established and effective_packets == 0):
             overall_health = "DORMANT_ZERO_TRAFFIC"
             summary = "Policy is active on enforcers, but zero socket traffic has been recorded."
             recommendation = "Verify destination application listener port is active."
-        else:
+        elif all_established and effective_packets > 0:
             overall_health = "HEALTHY_ESTABLISHED"
             summary = (
                 f"End-to-end socket flow verified across {len(telemetry_results)} "
-                f"enforcer(s). Total packets: {total_packets:,}."
+                f"enforcer(s). End-to-end packets: {effective_packets:,}."
             )
             recommendation = "No action needed. Connection is operating normally."
+        else:
+            overall_health = "PARTIAL_DEGRADED"
+            summary = (
+                f"Mixed hop telemetry detected across {len(telemetry_results)} enforcer(s) "
+                "(some hops active while others are dormant)."
+            )
+            recommendation = "Inspect asymmetric routing or downstream enforcement point health."
 
         return ConnectionDiagnosticReport(
             lease_id=lease_id,
             overall_health=overall_health,
-            latency_ms=round(avg_latency, 2),
-            total_packets=total_packets,
+            latency_ms=round(cumulative_latency, 2),
+            total_packets=effective_packets,
             enforcer_breakdowns=telemetry_results,
             diagnostic_summary=summary,
             recommendation=recommendation
@@ -103,15 +114,23 @@ class TelemetryEngine:
         inactivity_days: int = 30
     ) -> DormantLeaseReport:
         """
-        Audits all active leases and identifies zombie rules that have recorded
+        Audits active leases and identifies zombie rules that have recorded
         zero traffic over the specified inactivity window (SVC-04).
+
+        Leases with DROPPED or UNREACHABLE telemetry (e.g., quarantined or
+        experiencing outages) and unprovisioned leases are excluded from zombie
+        pruning.
         """
         dormant_ids: List[str] = []
 
         for lease in leases:
             reports = self._manager.query_telemetry(lease.lease_id, time_window_hours=inactivity_days * 24)
-            total_traffic = sum(r.packets_transferred for r in reports)
-            if total_traffic == 0:
+            if not reports:
+                continue
+            if any(r.state in (ConnectionState.DROPPED, ConnectionState.UNREACHABLE) for r in reports):
+                continue
+            effective_traffic = min(r.packets_transferred for r in reports)
+            if effective_traffic == 0:
                 dormant_ids.append(lease.lease_id)
 
         return DormantLeaseReport(

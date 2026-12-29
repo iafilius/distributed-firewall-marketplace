@@ -20,12 +20,12 @@ package "Application Services" as app_svc #E0F2FE;line:0369A1 {
 }
 
 package "Core Application Components" as app_comp #F0F9FF;line:0284C7 {
-  rectangle "<<ApplicationComponent>>\n<b>OpaGuardrailEvaluator</b>\nsrc/opa_evaluator.py\n<i>ADR-002</i>" as ac_opa #B5FFFF;line:0E7490
-  rectangle "<<ApplicationComponent>>\n<b>NautobotSSoTResolver</b>\nsrc/drivers/ssot_resolver.py\n<i>ADR-003</i>" as ac_ssot #B5FFFF;line:0E7490
-  rectangle "<<ApplicationComponent>>\n<b>TopologyRouter</b>\nsrc/topology_router.py\n<i>ADR-003</i>" as ac_topo #B5FFFF;line:0E7490
-  rectangle "<<ApplicationComponent>>\n<b>MigrationBridge & Exporters</b>\nsrc/migration_bridge.py\n<i>ADR-005</i>" as ac_bridge #B5FFFF;line:0E7490
-  rectangle "<<ApplicationComponent>>\n<b>EnforcementManager</b>\nsrc/drivers/manager.py\n<i>ADR-004</i>" as ac_mgr #B5FFFF;line:0E7490
-  rectangle "<<ApplicationComponent>>\n<b>TelemetryEngine</b>\nsrc/drivers/telemetry.py\n<i>ADR-006</i>" as ac_telem #B5FFFF;line:0E7490
+  rectangle "<<ApplicationComponent>>\n<b>OpaGuardrailEvaluator</b>\nsrc/opa_evaluator.py\n<i>ADR-003</i>" as ac_opa #B5FFFF;line:0E7490
+  rectangle "<<ApplicationComponent>>\n<b>NautobotSSoTResolver</b>\nsrc/drivers/ssot_resolver.py\n<i>ADR-002, ADR-004, ADR-005</i>" as ac_ssot #B5FFFF;line:0E7490
+  rectangle "<<ApplicationComponent>>\n<b>TopologyRouter</b>\nsrc/topology_router.py\n<i>ADR-002</i>" as ac_topo #B5FFFF;line:0E7490
+  rectangle "<<ApplicationComponent>>\n<b>MigrationBridge & Exporters</b>\nsrc/migration_bridge.py\n<i>ADR-002, ADR-006</i>" as ac_bridge #B5FFFF;line:0E7490
+  rectangle "<<ApplicationComponent>>\n<b>EnforcementManager</b>\nsrc/drivers/manager.py\n<i>ADR-004, ADR-005</i>" as ac_mgr #B5FFFF;line:0E7490
+  rectangle "<<ApplicationComponent>>\n<b>TelemetryEngine</b>\nsrc/drivers/telemetry.py\n<i>ADR-004, ADR-005, ADR-006</i>" as ac_telem #B5FFFF;line:0E7490
   rectangle "<<ApplicationComponent>>\n<b>Publication Exporter</b>\nscripts/export_publications.py\n<i>ADR-007</i>" as ac_pub #B5FFFF;line:0E7490
 }
 

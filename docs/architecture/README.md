@@ -7,21 +7,21 @@ Welcome to the **Tier L Solution Architecture Blueprint** for the **Distributed 
 ## Five-Layer Architecture-as-Code Stack
 
 ```text
-+-----------------------------------------------------------------------------+
-| LAYER 1: WHY & GUARDRAILS    -> 7 MADR 4.0 ADRs + Rejected Options +        |
-|                                 Measurable Re-Check / Invalidation Triggers |
-+-----------------------------------------------------------------------------+
-| LAYER 2: LANDSCAPE & IMPACT  -> arc42 (12 Sections) + C4 (L1-L3) + DDD +    |
-|                                 ArchiMate 3.2 Open Exchange XML (3 Views)   |
-+-----------------------------------------------------------------------------+
-| LAYER 3: CHANGE DELIVERY     -> 8 OpenSpec Behavioral Capability Specs      |
-+-----------------------------------------------------------------------------+
-| LAYER 4: DAY-2 & SECURITY    -> 4 State-Transition Matrices + 2 Sequences + |
-|                                 STRIDE Threat Matrix + Redaction Sink Map   |
-+-----------------------------------------------------------------------------+
-| LAYER 5: CI ENFORCEMENT      -> 6 JSON Schema Contracts + OPA Rego Tests +  |
-|                                 Drift/Hygiene Gate + Deterministic Summary  |
-+-----------------------------------------------------------------------------+
++-------------------------------------------------------------------------------+
+| LAYER 1: WHY & GUARDRAILS    -> 7 MADR 4.0 ADRs + Rejected Options +          |
+|                                 Measurable Re-Check / Invalidation Triggers   |
++-------------------------------------------------------------------------------+
+| LAYER 2: LANDSCAPE & IMPACT  -> arc42 (12 Sections) + C4 (L1-L3) + DDD +      |
+|                                 ArchiMate 3.2 (4 XML Views / 3 Vector Views)  |
++-------------------------------------------------------------------------------+
+| LAYER 3: CHANGE DELIVERY     -> 11 OpenSpec Behavioral Capability Specs       |
++-------------------------------------------------------------------------------+
+| LAYER 4: DAY-2 & SECURITY    -> 4 State-Transition Matrices + 2 Sequences +   |
+|                                 STRIDE Threat Matrix + Redaction Sink Map     |
++-------------------------------------------------------------------------------+
+| LAYER 5: CI ENFORCEMENT      -> 7 JSON Schema Contracts + OPA Rego Tests +    |
+|                                 Drift/Hygiene Gate + Deterministic Summary    |
++-------------------------------------------------------------------------------+
 ```
 
 ---
@@ -83,7 +83,7 @@ Welcome to the **Tier L Solution Architecture Blueprint** for the **Distributed 
 
 ### Layer 5: Executable Contracts & CI Fitness Functions
 
-- **6 JSON Schema Contracts:** [networks.schema.json](../../specs/schemas/networks.schema.json), [services.schema.json](../../specs/schemas/services.schema.json), [policies.schema.json](../../specs/schemas/policies.schema.json), [routing_topology.schema.json](../../specs/schemas/routing_topology.schema.json), [opa_request_input.schema.json](../../specs/schemas/opa_request_input.schema.json), [enforcement_routing_plan.schema.json](../../specs/schemas/enforcement_routing_plan.schema.json)
+- **7 JSON Schema Contracts:** [networks.schema.json](../../specs/schemas/networks.schema.json), [services.schema.json](../../specs/schemas/services.schema.json), [policies.schema.json](../../specs/schemas/policies.schema.json), [nat_policies.schema.json](../../specs/schemas/nat_policies.schema.json), [routing_topology.schema.json](../../specs/schemas/routing_topology.schema.json), [opa_request_input.schema.json](../../specs/schemas/opa_request_input.schema.json), [enforcement_routing_plan.schema.json](../../specs/schemas/enforcement_routing_plan.schema.json)
 - **Policy-as-Code Tests:** [guardrails_test.rego](../../policies/guardrails_test.rego) against [guardrails.rego](../../poc/aerleon_multivendor/policies/guardrails.rego)
 - **Architecture Drift & Hygiene Gate:** [verify_architecture_drift.py](../../scripts/verify_architecture_drift.py)
 - **Deterministic Status Generator:** [generate_status_summary.py](../../scripts/generate_status_summary.py)
@@ -104,7 +104,7 @@ python3 scripts/verify_architecture_drift.py
 python3 scripts/generate_status_summary.py --check
 
 # 3. Run OPA Rego guardrail unit tests
-opa test poc/aerleon_multivendor/policies/guardrails.rego policies/guardrails_test.rego -v
+opa test poc/aerleon_multivendor/policies policies -v
 
 # 4. Execute the 3 runnable multi-vendor PoC suites
 python3 poc/aerleon_multivendor/run_demo.py

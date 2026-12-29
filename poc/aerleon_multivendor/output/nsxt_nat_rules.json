@@ -8,11 +8,12 @@
       "display_name": "dnat-payment-gateway-vip",
       "sequence_number": 10,
       "action": "DNAT",
-      "match_destination_network": "192.168.200.50",
       "translated_network": "10.100.1.10",
       "enabled": true,
       "logging": true,
-      "comments": "Expose Payment Gateway via Transit VIP with Port Translation (443 -> 8443)",
+      "description": "Expose Payment Gateway via Transit VIP with Port Translation (443 -> 8443)",
+      "destination_network": "192.168.200.50",
+      "service": "/infra/services/https",
       "translated_ports": "8443"
     },
     {
@@ -21,12 +22,13 @@
       "display_name": "snat-billing-to-external-partner",
       "sequence_number": 20,
       "action": "SNAT",
-      "match_source_network": "10.100.1.0/24",
-      "match_destination_network": "203.0.113.0/24",
       "translated_network": "198.51.100.25",
       "enabled": true,
       "logging": true,
-      "comments": "Hide internal IP range when calling external partner APIs"
+      "description": "Hide internal IP range when calling external partner APIs",
+      "source_network": "10.100.1.0/24",
+      "destination_network": "203.0.113.0/24",
+      "service": "/infra/services/https"
     },
     {
       "resource_type": "PolicyNatRule",
@@ -34,11 +36,11 @@
       "display_name": "static-1to1-auth-cluster",
       "sequence_number": 30,
       "action": "REFLEXIVE",
-      "match_source_network": "10.50.0.15",
-      "translated_network": "192.168.100.15",
+      "source_network": "10.50.0.15",
+      "translated_network": "198.51.100.15",
       "enabled": true,
       "logging": true,
-      "comments": "Bi-directional 1:1 Static NAT for Auth Sync"
+      "description": "Bi-directional 1:1 Static NAT for Auth Sync"
     }
   ]
 }

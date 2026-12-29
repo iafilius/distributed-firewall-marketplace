@@ -22,7 +22,7 @@ Rather than fragmenting stakeholders across disconnected templates, this documen
 | **ISO/IEC 25010** | Quality tree and measurable quality scenarios (Performance, Security, Maintainability, Portability, Reliability, Auditability). | `Section 1.2`, `Section 10` |
 | **STRIDE & NIST SSDF** | Threat-to-control matrix, PoC security findings, and Sensitive Output Sink redaction map. | [State Transitions and Threats](state_transitions_and_threats.md) |
 | **TOGAF ADM Alignment** | Architecture Vision, Business/Data/Application/Technology Architecture, and 4-Gate Migration Governance. | `Section 4.3`, `Section 4.4`, [ArchiMate Technology & Roadmap View](archimate/views/view_03_technology_and_roadmap.svg) |
-| **OpenSpec & Executable Contracts** | Behavioral capability specs (11 specs), JSON Schema contracts (6 schemas), OPA Rego test suite, and CI drift gates. | [openspec/specs/](../../openspec/specs/configuration-management/spec.md), [specs/schemas/](../../specs/schemas/policies.schema.json), [verify_architecture_drift.py](../../scripts/verify_architecture_drift.py) |
+| **OpenSpec & Executable Contracts** | Behavioral capability specs (11 specs), JSON Schema contracts (7 schemas), OPA Rego test suite, and CI drift gates. | [openspec/specs/](../../openspec/specs/configuration-management/spec.md), [specs/schemas/](../../specs/schemas/policies.schema.json), [verify_architecture_drift.py](../../scripts/verify_architecture_drift.py) |
 
 ---
 
@@ -254,11 +254,19 @@ In addition, physical bare-metal clusters (`FabricType.BARE_METAL`) enforce micr
 
 ### 7.3 ArchiMate 3.2 Enterprise Landscape Viewpoints
 
-The complete vendor-neutral ArchiMate 3.2 Open Exchange XML model ([distributed_firewall_marketplace.archimate.xml](archimate/distributed_firewall_marketplace.archimate.xml)) enriches every core element with 5 maintenance properties (`repo_path`, `owner_role`, `adr_refs`, `lifecycle_scope`, `verification_gate`) and renders three executive viewpoints documented in [archimate/README.md](archimate/README.md):
+The complete vendor-neutral ArchiMate 3.2 Open Exchange XML model ([distributed_firewall_marketplace.archimate.xml](archimate/distributed_firewall_marketplace.archimate.xml)) defines 4 structured XML views and enriches every core element with 5 maintenance properties (`repo_path`, `owner_role`, `adr_refs`, `lifecycle_scope`, `verification_gate`). The three companion pure-vector executive viewpoints documented in [archimate/README.md](archimate/README.md) are embedded below:
 
-- **View 01 — Operating Model & Value Stream:** [view_01_operating_model.svg](archimate/views/view_01_operating_model.svg)
-- **View 02 — Application & Data Landscape:** [view_02_application_landscape.svg](archimate/views/view_02_application_landscape.svg)
-- **View 03 — Technology Infrastructure & 4-Gate Roadmap:** [view_03_technology_and_roadmap.svg](archimate/views/view_03_technology_and_roadmap.svg)
+#### View 01 — Operating Model & Value Stream
+
+![ArchiMate View 01 — Operating Model and Value Stream](archimate/views/view_01_operating_model.svg)
+
+#### View 02 — Application & Data Landscape
+
+![ArchiMate View 02 — Application Landscape and IEnforcementDriver ACL](archimate/views/view_02_application_landscape.svg)
+
+#### View 03 — Technology Infrastructure & 4-Gate Roadmap
+
+![ArchiMate View 03 — Technology Infrastructure and 4-Gate Roadmap](archimate/views/view_03_technology_and_roadmap.svg)
 
 ---
 
@@ -291,7 +299,7 @@ Every rule carries `lease_id` provenance metadata. `TelemetryEngine` queries liv
 
 Architecture-to-code parity is enforced continuously in CI—never by manual inspection alone:
 
-- **6 JSON Schema Contracts:** [networks.schema.json](../../specs/schemas/networks.schema.json), [services.schema.json](../../specs/schemas/services.schema.json), [policies.schema.json](../../specs/schemas/policies.schema.json), [routing_topology.schema.json](../../specs/schemas/routing_topology.schema.json), [opa_request_input.schema.json](../../specs/schemas/opa_request_input.schema.json), and [enforcement_routing_plan.schema.json](../../specs/schemas/enforcement_routing_plan.schema.json).
+- **7 JSON Schema Contracts:** [networks.schema.json](../../specs/schemas/networks.schema.json), [services.schema.json](../../specs/schemas/services.schema.json), [policies.schema.json](../../specs/schemas/policies.schema.json), [nat_policies.schema.json](../../specs/schemas/nat_policies.schema.json), [routing_topology.schema.json](../../specs/schemas/routing_topology.schema.json), [opa_request_input.schema.json](../../specs/schemas/opa_request_input.schema.json), and [enforcement_routing_plan.schema.json](../../specs/schemas/enforcement_routing_plan.schema.json).
 - **OPA Rego Test Suite:** [guardrails_test.rego](../../policies/guardrails_test.rego) verifying all 6 hard deny guardrails (including Guardrail 6 break-glass RBAC enforcement), 2 allow paths, and boundary cases.
 - **Automated Drift & Hygiene Verifier:** [verify_architecture_drift.py](../../scripts/verify_architecture_drift.py) asserting live code counts, MADR 4.0 + triggers, pure-vector SVGs, ArchiMate 3.2 XML namespace/reference purity, relative links, RFC 5737 hygiene, and zero corporate leaks.
 - **Deterministic Capability Summary:** [generate_status_summary.py](../../scripts/generate_status_summary.py) generating timestamp-free [status_and_capability_summary.md](status_and_capability_summary.md) checked via `--check` in CI.
@@ -304,7 +312,7 @@ Architecture-to-code parity is enforced continuously in CI—never by manual ins
 | **Process View** | `Section 6`, [seq_lease_request_and_provision.svg](diagrams/sequences/seq_lease_request_and_provision.svg), [seq_day2_drift_and_quarantine.svg](diagrams/sequences/seq_day2_drift_and_quarantine.svg), [State Transitions and Threats](state_transitions_and_threats.md) |
 | **Development View** | `Section 5.2`, [c4_l3_components.svg](diagrams/c4/c4_l3_components.svg), `poc/aerleon_multivendor/src/`, `scripts/`, `openspec/specs/` |
 | **Physical View** | `Section 7`, [c4_l2_containers.svg](diagrams/c4/c4_l2_containers.svg), [routing_topology.json](../../poc/aerleon_multivendor/data/routing_topology.json), [view_03_technology_and_roadmap.svg](archimate/views/view_03_technology_and_roadmap.svg) |
-| **+1 Scenarios View** | `Section 10` (ISO/IEC 25010 Quality Scenarios), `run_opa_demo.py` (5 governance scenarios), `run_drivers_demo.py` (6 enforcement & Day-2 scenarios) |
+| **+1 Scenarios View** | `Section 10` (ISO/IEC 25010 Quality Scenarios), `run_opa_demo.py` (6 governance scenarios), `run_drivers_demo.py` (6 enforcement & Day-2 scenarios) |
 
 ---
 
@@ -341,11 +349,11 @@ All strategic and structural decisions are documented in MADR 4.0 format with re
 
 | ID | Risk / Technical Debt Item | Severity | Grounded Codebase Evidence | Mitigation & Target Gate |
 | :--- | :--- | :---: | :--- | :--- |
-| **R-01** | **PoC Break-Glass RBAC Uses Trusted Dict Parameter (Awaiting Live IdP JWT/mTLS)** | **MEDIUM** *(Hardened in PoC)* | `guardrails.rego` now enforces **Guardrail 6 (`BREAKGLASS_RBAC_VIOLATION`)** requiring verified `auth_context.role in {"secops-breakglass", "soc-incident-commander"}`, non-empty `actor`, and `INCIDENT-*` ticket, while `opa_evaluator.py` strips any untrusted client-supplied `auth_context` before OPA evaluation. | **Gate 2 Production Hardening:** Bind the server-side `auth_context` parameter to live cryptographic OIDC JWT / mTLS signature validation + dual-party incident attestation + drop-only action constraint (see [State Transitions and Threats](state_transitions_and_threats.md)). |
+| **R-01** | **PoC Break-Glass RBAC Uses Trusted Dict Parameter (Awaiting Live IdP JWT/mTLS)** | **MEDIUM** *(Hardened in PoC)* | `guardrails.rego` enforces **Guardrail 6 (`BREAKGLASS_RBAC_VIOLATION`)** requiring verified `auth_context.role in {"secops-breakglass", "soc-incident-commander"}`, non-empty `actor`, drop-only `action == "DROP"`, and `INCIDENT-*` ticket, while `opa_evaluator.py` strips any untrusted client-supplied `auth_context` before OPA evaluation. | **Gate 2 Production Hardening:** Bind the server-side `auth_context` parameter to live cryptographic OIDC JWT / mTLS signature validation + dual-party incident attestation (see [State Transitions and Threats](state_transitions_and_threats.md)). |
 | **R-02** | **In-Memory Driver State & Simulated Telemetry in PoC** | **HIGH** | `IllumioDriver`, `NsxtDfwDriver`, and `AerleonPerimeterDriver` store `_active_leases` in Python dicts and return deterministic simulated telemetry counters. | Replace in-memory dicts with persistent PostgreSQL/Git state store and live idempotent REST/gRPC vendor clients with `_MISSING` vs. `null` clearing semantics before Gate 2 Pilot. |
 | **R-03** | **Missing Native Kubernetes `CiliumEbpfDriver`** | **MEDIUM** | `ssot_resolver.py` seeds `payment-api` with `FabricType.K8S_POD`, which currently falls back to `aerleon-perimeter` in `EnforcementManager`. | Implement and register `CiliumEbpfDriver` implementing `IEnforcementDriver` when onboarding Kubernetes squads in Gate 2. |
 | **R-04** | **Static Single-Path BFS Topology Graph** | **MEDIUM** | `topology_router.py` reads static `routing_topology.json` and calculates one shortest BFS transit chain per zone pair. | Automate Nautobot -> `routing_topology.json` sync, validate against Batfish live routing snapshots, and extend BFS to multi-path when ECMP active-active hubs are adopted ([ADR-002](adr/ADR-002-two-tier-topology-routing-solver.md)). |
-| **R-05** | **Legacy RFC 1918 Lab Subnets in PoC Sample Fixtures** | **LOW** | Existing sample policies under `poc/aerleon_multivendor/policies/` and `data/routing_topology.json` retain legacy lab CIDRs outside `docs/architecture/`. | Airlock exporter (`scripts/export_publications.py`) rewrites public exports to RFC 5737; schedule follow-up cleanup to migrate PoC fixtures natively to RFC 5737 ranges. |
+| **R-05** | **Legacy RFC 1918 Lab Subnets in PoC Sample Fixtures** | **LOW** | Existing sample policies under `poc/aerleon_multivendor/policies/` and `data/routing_topology.json` retain legacy lab CIDRs outside `docs/architecture/`. | `scripts/export_publications.py` rewrites prose documentation to RFC 5737 (`include_prose_ips=True`) while keeping PoC CIDR fixtures coherent (`include_prose_ips=False`) so runnable topology/policy demonstrations stay aligned until native RFC 5737 fixture migration. |
 
 ---
 

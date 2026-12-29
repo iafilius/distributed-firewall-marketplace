@@ -36,6 +36,7 @@ ALLOWED_XML_NS = {ARCHIMATE_NS, XSI_NS, XML_NS}
 
 CORE_ARCHIMATE_ELEMENT_TYPES: Set[str] = {
     "ApplicationComponent",
+    "ApplicationInterface",
     "DataObject",
     "Node",
     "SystemSoftware",
@@ -106,7 +107,7 @@ VENDOR_EXPORTER_MODULES: Tuple[str, ...] = (
 EXPECTED_BASELINES: Dict[str, int] = {
     "min_adrs": 7,
     "min_openspec_specs": 11,
-    "min_schemas": 6,
+    "min_schemas": 7,
     "exact_drivers": 3,
     "exact_vendor_exporter_modules": 6,
     "exact_vendor_platforms": 8,
@@ -368,6 +369,7 @@ def validate_archimate_xml(
                     )
 
     rel_ids: Set[str] = set()
+    rel_endpoints: Dict[str, Tuple[str, str]] = {}
     for rel in root.findall("./a:relationships/a:relationship", ns):
         rid = rel.attrib.get("identifier", "")
         src = rel.attrib.get("source", "")
@@ -378,6 +380,7 @@ def validate_archimate_xml(
         if rid in rel_ids:
             errors.append(f"{xml_path}: Duplicate relationship identifier '{rid}'")
         rel_ids.add(rid)
+        rel_endpoints[rid] = (src, tgt)
         if src not in el_ids and src not in rel_ids:
             errors.append(f"{xml_path}: Relationship '{rid}' has dangling source '{src}'")
         if tgt not in el_ids and tgt not in rel_ids:
@@ -386,6 +389,7 @@ def validate_archimate_xml(
     for view in root.findall("./a:views/a:diagrams/a:view", ns):
         vid = view.attrib.get("identifier", "<unnamed-view>")
         view_nodes: Set[str] = set()
+        view_node_elements: Dict[str, str] = {}
 
         def check_nodes(parent: ET.Element) -> None:
             boxes: List[Tuple[str, Tuple[int, int, int, int]]] = []
@@ -394,6 +398,7 @@ def validate_archimate_xml(
                 eref = node.attrib.get("elementRef", "")
                 if nid:
                     view_nodes.add(nid)
+                    view_node_elements[nid] = eref
                 if eref and eref not in el_ids:
                     errors.append(f"{xml_path}: View '{vid}' node '{nid}' has dangling elementRef '{eref}'")
                 try:
@@ -421,10 +426,24 @@ def validate_archimate_xml(
         for conn in view.findall("./a:connection", ns):
             cid = conn.attrib.get("identifier", "<unnamed-conn>")
             rref = conn.attrib.get("relationshipRef", "")
+            conn_src = conn.attrib.get("source", "")
+            conn_tgt = conn.attrib.get("target", "")
             if rref and rref not in rel_ids:
                 errors.append(f"{xml_path}: View '{vid}' connection '{cid}' has dangling relationshipRef '{rref}'")
-            if conn.attrib.get("source", "") not in view_nodes or conn.attrib.get("target", "") not in view_nodes:
+            if conn_src not in view_nodes or conn_tgt not in view_nodes:
                 errors.append(f"{xml_path}: View '{vid}' connection '{cid}' references unknown view node")
+            elif rref and rref in rel_endpoints:
+                rel_src, rel_tgt = rel_endpoints[rref]
+                src_eref = view_node_elements.get(conn_src, "")
+                tgt_eref = view_node_elements.get(conn_tgt, "")
+                if src_eref != rel_src:
+                    errors.append(
+                        f"{xml_path}: View '{vid}' connection '{cid}' source node '{conn_src}' elementRef '{src_eref}' does not match relationship '{rref}' source '{rel_src}'"
+                    )
+                if tgt_eref != rel_tgt:
+                    errors.append(
+                        f"{xml_path}: View '{vid}' connection '{cid}' target node '{conn_tgt}' elementRef '{tgt_eref}' does not match relationship '{rref}' target '{rel_tgt}'"
+                    )
 
     return errors
 
@@ -539,7 +558,9 @@ def verify_architecture_drift(
 
     errors: List[str] = []
     link_re = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
-    rfc1918_re = re.compile(r"\b192\.168\.\d{1,3}\.\d{1,3}\b")
+    rfc1918_re = re.compile(
+        r"\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3})\b"
+    )
 
     # (c) Typography, RFC 1918 lab IP, privacy & optional private-policy leak scan across .md/.puml/.xml
     effective_leak_patterns = load_effective_leak_patterns(repo_root)
@@ -615,6 +636,13 @@ def verify_architecture_drift(
             errors.append(f"{svg}: Invalid SVG root (missing <svg>)")
         if "<foreignobject" in stxt.lower():
             errors.append(f"{svg}: PDF-unsafe <foreignObject> tag detected")
+        if "\u2194" in stxt:
+            errors.append(f"{svg}: Contains WeasyPrint-unsafe Unicode U+2194 arrow")
+        for pat, flags, desc in effective_leak_patterns:
+            m_leak = re.search(pat, stxt, flags)
+            if m_leak:
+                line_no = stxt.count("\n", 0, m_leak.start()) + 1
+                errors.append(f"{svg}:{line_no}: {desc} -> matched '{m_leak.group(0)}'")
 
     # (d) ArchiMate 3.2 XML validation
     archimate_xml_count = 0
@@ -672,14 +700,19 @@ def verify_architecture_drift(
             ),
         )
         for data_path, schema_path in schema_pairs:
-            if data_path.is_file() and schema_path.is_file():
-                try:
-                    data_obj = json.loads(data_path.read_text(encoding="utf-8"))
-                    schema_obj = json.loads(schema_path.read_text(encoding="utf-8"))
-                    for err in validate_json_schema(data_obj, schema_obj):
-                        errors.append(f"Schema contract violation ({data_path.name} vs {schema_path.name}): {err}")
-                except json.JSONDecodeError as exc:
-                    errors.append(f"JSON parse error validating {data_path}: {exc}")
+            if not data_path.is_file():
+                errors.append(f"Missing required schema-validated data file: {data_path}")
+                continue
+            if not schema_path.is_file():
+                errors.append(f"Missing required JSON schema file: {schema_path}")
+                continue
+            try:
+                data_obj = json.loads(data_path.read_text(encoding="utf-8"))
+                schema_obj = json.loads(schema_path.read_text(encoding="utf-8"))
+                for err in validate_json_schema(data_obj, schema_obj):
+                    errors.append(f"Schema contract violation ({data_path.name} vs {schema_path.name}): {err}")
+            except json.JSONDecodeError as exc:
+                errors.append(f"JSON parse error validating {data_path}: {exc}")
 
     return errors
 

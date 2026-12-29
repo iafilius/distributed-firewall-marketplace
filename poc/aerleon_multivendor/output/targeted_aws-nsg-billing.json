@@ -1,6 +1,6 @@
 {
   "GroupId": "sg-aws-nsg-billing",
-  "Description": "Automated Ingress Rules for enterprise_mesh_security_policy_aws-nsg-billing",
+  "Description": "Automated Ingress/Egress Rules for enterprise_mesh_security_policy_aws-nsg-billing",
   "IpPermissions": [
     {
       "IpProtocol": "tcp",
@@ -21,11 +21,31 @@
       "IpProtocol": "tcp",
       "IpRanges": [
         {
-          "CidrIp": "10.100.1.10/32",
-          "Description": "ns-aws-billing-to-azure-payment: Cross-Cloud Transit: AWS Billing calling Azure Payment Gateway API"
-        },
+          "CidrIp": "172.16.10.0/24",
+          "Description": "ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environments"
+        }
+      ],
+      "FromPort": 9100,
+      "ToPort": 9100
+    }
+  ],
+  "IpPermissionsEgress": [
+    {
+      "IpProtocol": "tcp",
+      "IpRanges": [
         {
-          "CidrIp": "10.100.1.11/32",
+          "CidrIp": "10.100.2.10/32",
+          "Description": "ew-aws-billing-web-to-db: AWS VPC East-West: Web Tier to Aurora DB Cluster"
+        }
+      ],
+      "FromPort": 3306,
+      "ToPort": 3306
+    },
+    {
+      "IpProtocol": "tcp",
+      "IpRanges": [
+        {
+          "CidrIp": "10.200.1.50/32",
           "Description": "ns-aws-billing-to-azure-payment: Cross-Cloud Transit: AWS Billing calling Azure Payment Gateway API"
         }
       ],
@@ -36,11 +56,7 @@
       "IpProtocol": "tcp",
       "IpRanges": [
         {
-          "CidrIp": "10.100.1.10/32",
-          "Description": "ns-aws-billing-to-sap-erp: Hybrid Cloud: AWS Billing syncing transactions with On-Prem SAP ERP"
-        },
-        {
-          "CidrIp": "10.100.1.11/32",
+          "CidrIp": "10.60.1.50/32",
           "Description": "ns-aws-billing-to-sap-erp: Hybrid Cloud: AWS Billing syncing transactions with On-Prem SAP ERP"
         }
       ],
@@ -51,35 +67,19 @@
       "IpProtocol": "tcp",
       "IpRanges": [
         {
-          "CidrIp": "10.100.1.10/32",
-          "Description": "ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD"
-        },
-        {
-          "CidrIp": "10.100.1.11/32",
-          "Description": "ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD"
-        },
-        {
-          "CidrIp": "10.200.1.50/32",
-          "Description": "ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD"
-        },
-        {
-          "CidrIp": "10.60.1.50/32",
+          "CidrIp": "10.50.0.0/24",
           "Description": "ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD"
         }
       ],
       "FromPort": 636,
       "ToPort": 636
-    },
+    }
+  ],
+  "SkippedNonAllowRules": [
     {
-      "IpProtocol": "tcp",
-      "IpRanges": [
-        {
-          "CidrIp": "172.16.10.0/24",
-          "Description": "ns-global-telemetry-ingestion: Global SecOps Telemetry: Scraping metrics across all environments"
-        }
-      ],
-      "FromPort": 9100,
-      "ToPort": 9100
+      "rule_name": "default-deny-all",
+      "action": "drop",
+      "warning": "Rule 'default-deny-all' has action 'drop', which cannot be enforced by allow-only AWS Security Groups; enforce explicit denies at AWS Network Firewall or NACL."
     }
   ]
 }

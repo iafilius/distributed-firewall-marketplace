@@ -31,16 +31,17 @@ Chosen option: **Option 1 (In-Process OPA WebAssembly + Authoritative Server-Sid
 
 The authoritative Rego package `enterprise.firewall.guardrails` ([guardrails.rego](../../../poc/aerleon_multivendor/policies/guardrails.rego)) codifies:
 
-- **5 Hard Deny Guardrails:**
+- **6 Hard Deny Guardrails:**
   1. **Environment Isolation (`ENVIRONMENT_ISOLATION_VIOLATION`):** Blocks `ZONE_DEV_SANDBOX` consumers from reaching any non-sandbox provider zone.
   2. **Cleartext Protocol Ban (`CLEARTEXT_PROTOCOL_FORBIDDEN`):** Prohibits insecure ports `{80, 23, 21, 69}` toward sensitive zones (`ZONE_AZURE_PCI`, `ZONE_ONPREM_SAP_DC`, `ZONE_LEGACY_MAINFRAME`).
   3. **Blast Radius Limit (`BLAST_RADIUS_VIOLATION`):** Prohibits wildcard `0.0.0.0/0` destination CIDRs unless an authorized emergency quarantine override applies.
   4. **Sandbox TTL Ceiling (`TTL_LIMIT_EXCEEDED`):** Caps `ZONE_DEV_SANDBOX` lease duration at `<= 7` days.
   5. **Mandatory Production Change Ticket (`COMPLIANCE_ERROR`):** Requires non-empty `ticket_ref` for all non-sandbox requests unless an authorized emergency quarantine override applies.
+  6. **Break-Glass RBAC & Drop-Only Quarantine (`BREAKGLASS_RBAC_VIOLATION`):** Rejects any `is_emergency_quarantine: true` request lacking server-verified `auth_context` (`verified == true`, `role in {"secops-breakglass", "soc-incident-commander"}`, non-empty `actor`), drop-only `action == "DROP"`, and an `INCIDENT-*` ticket reference (reinforced by input integrity checks and client `auth_context` stripping in `OpaGuardrailEvaluator.evaluate()`).
 - **2 Allow Rules (Trust Matrix):** Auto-approves compliant intra-zone (`consumer_zone == provider_zone`) and inter-zone production (`prod_zones` to `prod_zones` with allowed `TCP`/`UDP` and non-insecure port) requests when `count(deny) == 0`.
-- **Emergency Break-Glass Override (`emergency_override`):** Permits Priority-0 threat isolation workflows.
+- **Emergency Break-Glass Override (`emergency_override`):** Permits Priority-0 drop-only threat isolation workflows strictly when Guardrail 6 passes and `count(deny) == 0`.
 
-**Break-Glass RBAC Trust Boundary (Hardened in PoC + Gate 2 IdP Integration):** `guardrails.rego` enforces **Guardrail 6 (`BREAKGLASS_RBAC_VIOLATION`)**, requiring a server-verified `auth_context` (`verified == true`, `role in {"secops-breakglass", "soc-incident-commander"}`, non-empty `actor`) plus an `INCIDENT-*` ticket before permitting `emergency_override`. `OpaGuardrailEvaluator.evaluate()` strips any untrusted `auth_context` from raw client JSON before OPA execution so client payloads cannot spoof break-glass claims. For Gate 2 production rollout, the server-side `auth_context` argument MUST be sourced exclusively from cryptographically verified JWT/mTLS identity middleware with dual-party attestation (detailed in [State Transitions and Threats](../state_transitions_and_threats.md)).
+**Break-Glass RBAC Trust Boundary (Hardened in PoC + Gate 2 IdP Integration):** `guardrails.rego` enforces **Guardrail 6 (`BREAKGLASS_RBAC_VIOLATION`)**, requiring a server-verified `auth_context` (`verified == true`, `role in {"secops-breakglass", "soc-incident-commander"}`, non-empty `actor`), drop-only `action == "DROP"`, and an `INCIDENT-*` ticket before permitting `emergency_override`. `OpaGuardrailEvaluator.evaluate()` strips any untrusted `auth_context` from raw client JSON before OPA execution so client payloads cannot spoof break-glass claims. For Gate 2 production rollout, the server-side `auth_context` argument MUST be sourced exclusively from cryptographically verified JWT/mTLS identity middleware with dual-party attestation (detailed in [State Transitions and Threats](../state_transitions_and_threats.md)).
 
 ## Pros and Cons of the Options
 

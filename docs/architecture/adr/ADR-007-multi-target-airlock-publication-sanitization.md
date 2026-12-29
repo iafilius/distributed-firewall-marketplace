@@ -66,7 +66,7 @@ Two complementary controls enforce hygiene end-to-end:
 - **Positive:** Guarantees zero corporate identifiers, zero private RFC 1918 lab IP leaks, zero local workstation paths, and zero PDF rendering defects across all Tier L architecture artifacts and exported public targets.
 - **Positive:** Keeps runnable PoC repositories (`published/public-distributed-firewall-marketplace`) self-contained and immediately executable by external reviewers.
 - **Negative / Trade-off:** Adds a mandatory CI check step (`verify_architecture_drift.py` + post-export zero-leak verification) to every documentation and architecture PR.
-- **Hygiene Remediation Backlog:** Legacy PoC sample files in `poc/aerleon_multivendor/policies/` and `poc/aerleon_multivendor/data/routing_topology.json` still contain illustrative private lab CIDRs; public airlock exports MUST continue rewriting private ranges to RFC 5737 documentation space, and future PoC fixture refreshes should migrate natively to RFC 5737.
+- **Hygiene Remediation Backlog:** Legacy PoC sample files in `poc/aerleon_multivendor/policies/` and `poc/aerleon_multivendor/data/routing_topology.json` retain illustrative private lab CIDRs; `scripts/export_publications.py` rewrites prose documentation to RFC 5737 (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`, `include_prose_ips=True`) while keeping PoC CIDR fixtures coherent (`include_prose_ips=False`) so runnable topology demonstrations remain consistent until future PoC fixture refreshes migrate natively to RFC 5737.
 
 ## Re-Check / Invalidation Triggers
 

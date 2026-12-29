@@ -7,11 +7,11 @@ Establishes the authoritative architectural specification and whitepaper for a m
 ## Requirements
 
 ### Requirement: Master Public Architecture Whitepaper
-The system SHALL provide a comprehensive, vendor-neutral enterprise architecture whitepaper in `docs/universal_firewall_marketplace_whitepaper.md` structured for executive, enterprise architecture, and engineering audiences, completely free of proprietary corporate references (e.g. Global Enterprise, Developer Portal Marketplace, Zero-Trust).
+The system SHALL provide a comprehensive, vendor-neutral enterprise architecture whitepaper in `docs/universal_firewall_marketplace_whitepaper.md` structured for executive, enterprise architecture, and engineering audiences, completely free of proprietary corporate names, internal portal codenames, and internal compliance acronyms.
 
 #### Scenario: Public publication readiness
 - **WHEN** the whitepaper is reviewed for public distribution or LinkedIn publication
-- **THEN** it contains zero occurrences of proprietary internal tenant names, Developer Portal Marketplace portal references, or confidential corporate risk framework acronyms
+- **THEN** it contains zero occurrences of proprietary corporate names, internal portal codenames, internal on-call channel handles, or confidential corporate risk framework acronyms
 
 ### Requirement: Seven-Target Multi-Vendor Enforcement Coverage
 The whitepaper and architectural model SHALL explicitly specify native enforcement mechanics, translation rules, and operational benefits across seven distinct platforms: Check Point Gaia R81+, AWS Security Groups & Network Firewall, Azure NSGs & Azure Firewall, Linux in-kernel nftables, Kubernetes / Cilium eBPF NetworkPolicy, Cisco & Arista fabric extended ACLs, and VMware NSX-T Distributed Firewall.

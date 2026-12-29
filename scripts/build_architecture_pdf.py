@@ -99,6 +99,47 @@ def render_markdown_fragment(markdown_text: str, *, id_prefix: str) -> str:
     return proc.stdout
 
 
+def compute_adr_range(chapters: Sequence[Path]) -> str:
+    """Compute human-readable ADR range label (e.g., 'ADR-001 through ADR-007') from discovered chapters."""
+    adr_ids: List[str] = []
+    for ch in chapters:
+        m_adr = re.match(r"^(ADR-\d{3})\b", ch.name)
+        if m_adr:
+            adr_ids.append(m_adr.group(1))
+    if not adr_ids:
+        return "none"
+    if len(adr_ids) == 1:
+        return adr_ids[0]
+    return f"{adr_ids[0]} through {adr_ids[-1]}"
+
+
+def preflight_pdf_sources(
+    *,
+    arch_dir: Path = ARCH_DIR,
+    css_path: Path = DEFAULT_CSS,
+) -> Tuple[List[Tuple[Path, str]], str]:
+    """Validate chapter discovery, CSS, image existence, zero <foreignObject>, and zero U+2194."""
+    chapters = discover_handbook_chapters(arch_dir)
+    missing = [str(p) for p in chapters if not p.is_file()]
+    if missing:
+        raise FileNotFoundError(f"Missing handbook chapter(s): {', '.join(missing)}")
+    if not css_path.is_file():
+        raise FileNotFoundError(f"Missing print CSS: {css_path}")
+
+    all_errors: List[str] = []
+    rewritten_chapters: List[Tuple[Path, str]] = []
+    for ch in chapters:
+        rewritten, errs = _rewrite_images_and_validate(ch, arch_dir)
+        all_errors.extend(errs)
+        if not errs:
+            rewritten_chapters.append((ch, rewritten))
+
+    if all_errors:
+        raise ValueError("Pre-flight PDF hygiene failed:\n  - " + "\n  - ".join(all_errors))
+
+    return rewritten_chapters, compute_adr_range(chapters)
+
+
 def build_html_document(
     chapter_fragments: Sequence[Tuple[str, str]],
     *,
@@ -107,6 +148,7 @@ def build_html_document(
     subtitle: str,
     author: str,
     doc_date: str,
+    adr_range: str = "ADR-001 through ADR-007",
 ) -> str:
     """Wrap rendered HTML5 chapter fragments in a minimal custom HTML5 shell."""
     sections = []
@@ -119,7 +161,7 @@ def build_html_document(
   <p class="cover-subtitle">{html.escape(subtitle)}</p>
   <div class="cover-divider"></div>
   <div class="cover-summary-box">
-    <strong>Included Layers:</strong> arc42 Software Architecture Document (12 sections with DDD Bounded Contexts, Qualitative H/M/L TCO, Two-Layer Support Boundary, and 4-Gate Adoption Model), Pure-Vector C4 &amp; Runtime Sequence Diagrams, Day-2 State-Transition Matrices &amp; STRIDE Sink Map, Deterministic Live Capability Summary, and MADR 4.0 Architecture Decision Records (ADR-001 through ADR-007) with Re-Check / Invalidation Triggers.
+    <strong>Included Layers:</strong> arc42 Software Architecture Document (12 sections with DDD Bounded Contexts, Qualitative H/M/L TCO, Two-Layer Support Boundary, and 4-Gate Adoption Model), Pure-Vector C4 &amp; Runtime Sequence Diagrams, Day-2 State-Transition Matrices &amp; STRIDE Sink Map, Deterministic Live Capability Summary, and MADR 4.0 Architecture Decision Records ({html.escape(adr_range)}) with Re-Check / Invalidation Triggers.
   </div>
   <div class="cover-meta">Author: {html.escape(author)} | Date: {html.escape(doc_date)}</div>
 </div>"""
@@ -148,23 +190,11 @@ def build_pdf(
     doc_date: str = "29 December 2026",
 ) -> Path:
     """Validate sources, compile HTML5, and render A4 PDF fail-closed via WeasyPrint."""
-    chapters = discover_handbook_chapters(arch_dir)
-    missing = [str(p) for p in chapters if not p.is_file()]
-    if missing:
-        raise FileNotFoundError(f"Missing handbook chapter(s): {', '.join(missing)}")
-    if not css_path.is_file():
-        raise FileNotFoundError(f"Missing print CSS: {css_path}")
-
-    all_errors: List[str] = []
-    fragments: List[Tuple[str, str]] = []
-    for ch in chapters:
-        rewritten, errs = _rewrite_images_and_validate(ch, arch_dir)
-        all_errors.extend(errs)
-        if not errs:
-            fragments.append((ch.stem, render_markdown_fragment(rewritten, id_prefix=ch.stem)))
-
-    if all_errors:
-        raise ValueError("Pre-flight PDF hygiene failed:\n  - " + "\n  - ".join(all_errors))
+    rewritten_chapters, adr_range = preflight_pdf_sources(arch_dir=arch_dir, css_path=css_path)
+    fragments: List[Tuple[str, str]] = [
+        (ch.stem, render_markdown_fragment(rewritten, id_prefix=ch.stem))
+        for ch, rewritten in rewritten_chapters
+    ]
 
     html_doc = build_html_document(
         fragments,
@@ -173,6 +203,7 @@ def build_pdf(
         subtitle="Vendor-Neutral Composable Architecture Blueprint, Day-2 State & STRIDE Security Model, and MADR 4.0 Decision Catalog",
         author=author,
         doc_date=doc_date,
+        adr_range=adr_range,
     )
 
     output_pdf.parent.mkdir(parents=True, exist_ok=True)
@@ -206,9 +237,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--author", default="Arjan Filius")
     parser.add_argument("--date", default="29 December 2026")
+    parser.add_argument(
+        "--preflight-only",
+        action="store_true",
+        help="Run chapter discovery, image existence, zero <foreignObject>, and zero U+2194 checks without invoking WeasyPrint.",
+    )
     args = parser.parse_args(argv)
 
     try:
+        if args.preflight_only:
+            rewritten_chapters, adr_range = preflight_pdf_sources(
+                arch_dir=args.arch_dir,
+                css_path=args.css,
+            )
+            print(
+                f"[PASS] PDF pre-flight hygiene succeeded for {len(rewritten_chapters)} chapters ({adr_range})."
+            )
+            return 0
+
         out = build_pdf(
             arch_dir=args.arch_dir,
             css_path=args.css,

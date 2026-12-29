@@ -54,15 +54,12 @@ def _discover_exporters(repo_root: Path) -> Tuple[List[Dict[str, Any]], List[str
                 topology_vendors.setdefault(vendor, []).append(f"{ep_id} ({ep_info.get('tier', 'UNKNOWN')})")
 
     exporter_rows: List[Dict[str, Any]] = []
-    covered_targets: List[str] = []
 
     for mod_name, targets in VENDOR_EXPORTER_MAP:
         mod_path = poc_src / mod_name
         present = mod_path.is_file()
         ep_refs: List[str] = []
         for target in targets:
-            if present:
-                covered_targets.append(target)
             ep_refs.extend(topology_vendors.get(target, []))
         exporter_rows.append(
             {
@@ -73,7 +70,8 @@ def _discover_exporters(repo_root: Path) -> Tuple[List[Dict[str, Any]], List[str
             }
         )
 
-    return exporter_rows, sorted(covered_targets)
+    covered_targets = sorted(topology_vendors.keys())
+    return exporter_rows, covered_targets
 
 
 def _discover_drivers(repo_root: Path) -> List[Dict[str, str]]:
@@ -132,16 +130,17 @@ def _discover_opa_guardrails(repo_root: Path) -> List[Dict[str, str]]:
 
     text = rego_path.read_text(encoding="utf-8")
     pattern = re.compile(
-        r"#\s*(Guardrail\s+\d+:\s*[^\n]+)\s*\ndeny\s+contains\s+\w+\s+if\s*\{(.*?)\n\}",
+        r"(?m)(?:^#[ \t]*([^\n]+)\n)?^deny\s+contains\s+\w+\s+if\s*\{(.*?)^\}",
         re.DOTALL,
     )
     guardrails: List[Dict[str, str]] = []
-    for match in pattern.finditer(text):
-        header = match.group(1).strip()
+    for idx, match in enumerate(pattern.finditer(text), start=1):
+        comment = match.group(1)
         body = match.group(2)
         code_match = re.search(r'"([A-Z][A-Z0-9_]+):', body)
         code = code_match.group(1) if code_match else "UNCLASSIFIED_DENY"
-        guardrails.append({"title": header, "code": code})
+        title = comment.strip() if comment and comment.strip() else f"Deny Rule #{idx}: {code}"
+        guardrails.append({"title": title, "code": code})
     return guardrails
 
 
@@ -268,16 +267,16 @@ def generate_summary_markdown(repo_root: Path) -> str:
         "| Architecture Layer / Dimension | Live Count | Source Location |",
         "| :--- | :---: | :--- |",
         f"| MADR 4.0 Architecture Decision Records | {len(adrs)} | `docs/architecture/adr/ADR-*.md` |",
-        f"| Pure-Vector PlantUML Diagrams | {len(diagrams)} | `docs/architecture/diagrams/**/*.puml` |",
+        f"| Pure-Vector PlantUML Diagrams | {len(diagrams)} | `docs/architecture/**/*.puml` |",
         f"| ArchiMate 3.2 Open Exchange XML Models | {len(archimate_models)} | `docs/architecture/archimate/*.xml` |",
         f"| OpenSpec Capability Specifications | {len(openspec_specs)} | `openspec/specs/*/spec.md` |",
         f"| Executable JSON Schemas (Draft 2020-12) | {len(schemas)} | `specs/schemas/*.json` |",
         f"| OPA Rego Hard-Deny Guardrails | {len(guardrails)} | `poc/aerleon_multivendor/policies/guardrails.rego` |",
         f"| Pluggable Enforcement Drivers (`IEnforcementDriver`) | {len(drivers)} | `poc/aerleon_multivendor/src/drivers/` |",
-        f"| Multi-Vendor Exporter Modules | {present_exporter_count} | `poc/aerleon_multivendor/src/*_exporter.py` |",
+        f"| Multi-Vendor Exporter Modules | {present_exporter_count} | `poc/aerleon_multivendor/src/{{aws,azure,checkpoint,cisco,nsxt,paloalto}}_exporter.py` |",
         f"| Targeted Enforcement Platforms | {len(covered_targets)} | `poc/aerleon_multivendor/data/routing_topology.json` |",
         "",
-        "## 2. Multi-Vendor Policy Exporters (6 Modules / 8 Platforms)",
+        f"## 2. Multi-Vendor Policy Exporters ({present_exporter_count} Modules / {len(covered_targets)} Platforms)",
         "",
         "| Exporter Module | Target Platforms | Topology Enforcement Points | Status |",
         "| :--- | :--- | :--- | :---: |",
@@ -404,9 +403,9 @@ def run_live_gates(repo_root: Path, snapshot_path: Path) -> int:
 
     uv_bin = shutil.which("uv")
     pytest_cmd = (
-        [uv_bin, "run", "--with", "pytest", "--with", "pyyaml", "--with", "jsonschema", "pytest", "tests", "-v"]
+        [uv_bin, "run", "--with", "pytest", "--with", "pyyaml", "--with", "jsonschema", "pytest", "tests", "-v", "-W", "error"]
         if uv_bin
-        else [sys.executable, "-m", "pytest", "tests", "-v"]
+        else [sys.executable, "-m", "pytest", "tests", "-v", "-W", "error"]
     )
 
     gates: List[Tuple[str, List[str]]] = [
@@ -414,6 +413,9 @@ def run_live_gates(repo_root: Path, snapshot_path: Path) -> int:
         ("Architecture Drift & Hygiene Gate", [sys.executable, "scripts/verify_architecture_drift.py", "--repo", str(repo_root)]),
         ("Status Summary Determinism Check", [sys.executable, "scripts/generate_status_summary.py", "--repo", str(repo_root), "--check"]),
         ("Executable Contract, PoC, Driver & Fitness Suite", pytest_cmd),
+        ("PoC Multi-Vendor Compilation & Routing Demo", [sys.executable, "poc/aerleon_multivendor/run_demo.py"]),
+        ("PoC Pluggable Enforcement Drivers Demo", [sys.executable, "poc/aerleon_multivendor/run_drivers_demo.py"]),
+        ("PoC OPA WebAssembly Guardrails Demo", [sys.executable, "poc/aerleon_multivendor/run_opa_demo.py"]),
     ]
 
     overall_rc = 0

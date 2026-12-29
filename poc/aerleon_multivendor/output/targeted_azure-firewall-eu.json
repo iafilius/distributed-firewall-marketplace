@@ -6,6 +6,33 @@
     "ruleCollections": [
       {
         "ruleCollectionType": "FirewallPolicyFilterRuleCollection",
+        "name": "RCG-DENY-enterprise_mesh_security_policy_azure-firewall-eu",
+        "priority": 500,
+        "action": {
+          "type": "Deny"
+        },
+        "rules": [
+          {
+            "ruleType": "NetworkRule",
+            "name": "default-deny-all",
+            "ipProtocols": [
+              "Any"
+            ],
+            "sourceAddresses": [
+              "*"
+            ],
+            "destinationAddresses": [
+              "*"
+            ],
+            "destinationPorts": [
+              "*"
+            ],
+            "description": "Zero-Trust Implicit Drop Baseline"
+          }
+        ]
+      },
+      {
+        "ruleCollectionType": "FirewallPolicyFilterRuleCollection",
         "name": "RCG-enterprise_mesh_security_policy_azure-firewall-eu",
         "priority": 1000,
         "action": {
@@ -37,10 +64,7 @@
               "TCP"
             ],
             "sourceAddresses": [
-              "10.100.1.10/32",
-              "10.100.1.11/32",
-              "10.200.1.50/32",
-              "10.60.1.50/32"
+              "10.200.1.50/32"
             ],
             "destinationAddresses": [
               "10.50.0.0/24"
@@ -60,11 +84,7 @@
               "172.16.10.0/24"
             ],
             "destinationAddresses": [
-              "10.100.1.10/32",
-              "10.100.1.11/32",
-              "10.200.1.50/32",
-              "10.60.1.50/32",
-              "192.168.100.50/32"
+              "10.200.1.50/32"
             ],
             "destinationPorts": [
               "9100"
@@ -78,7 +98,7 @@
               "TCP"
             ],
             "sourceAddresses": [
-              "0.0.0.0/0"
+              "*"
             ],
             "destinationAddresses": [
               "10.200.1.50/32"

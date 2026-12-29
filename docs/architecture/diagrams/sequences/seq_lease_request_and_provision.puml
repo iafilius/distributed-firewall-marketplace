@@ -28,7 +28,7 @@ participant "TelemetryEngine\n(SVC-03)" as telem #E0F2FE
 
 portal -> wasm : evaluate(consumer_app, provider_app, port=443,\nprotocol=TCP, ttl=90d, ticket_ref="CHG-1042")
 activate wasm
-wasm -> wasm : Execute compiled policy.wasm\n(guardrails.rego: 5 hard deny checks)
+wasm -> wasm : Execute compiled policy.wasm\n(guardrails.rego: 6 hard deny checks)
 
 alt Guardrail Violation (e.g. Sandbox -> Prod or Cleartext Port 80)
   wasm --> portal : DENY + explicit violation reason (< 1ms)

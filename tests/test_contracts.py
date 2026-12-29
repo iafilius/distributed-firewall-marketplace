@@ -6,8 +6,8 @@ contracts under specs/schemas/*.json using BOTH:
   1. The pure-stdlib _MISSING-sentinel validator in scripts/verify_architecture_drift.py
   2. jsonschema.Draft202012Validator when the optional jsonschema package is installed
 
-Includes strict negative tests proving missing required keys AND explicit JSON null
-values both fail loudly (never conflating missing keys with JSON null).
+Includes strict negative tests proving missing required keys, explicit JSON null values,
+leading-zero CIDRs, out-of-range port strings, and invalid NAT payloads all fail loudly.
 """
 
 from __future__ import annotations
@@ -194,6 +194,17 @@ def test_services_yaml_conforms_to_schema() -> None:
     assert len(data["services"]) == 9
 
 
+def test_nat_policies_yaml_conforms_to_schema() -> None:
+    schema = _load_schema("nat_policies.schema.json")
+    data = _load_yaml(POC_DIR / "policies" / "nat_policies.yaml")
+    errors = _validate_both(data, schema)
+    assert errors == []
+    assert len(data["nat_rules"]) == 3
+    # M3: STATIC_1TO1 external_ip uses RFC 5737 198.51.100.15/32 (no collision with us-east-datacenter)
+    static_rule = [r for r in data["nat_rules"] if r["type"] == "STATIC_1TO1"][0]
+    assert static_rule["external_ip"] == "198.51.100.15/32"
+
+
 def test_routing_topology_json_conforms_to_schema() -> None:
     schema = _load_schema("routing_topology.schema.json")
     data = json.loads((POC_DIR / "data" / "routing_topology.json").read_text(encoding="utf-8"))
@@ -314,19 +325,32 @@ def test_invalid_enums_cidrs_and_additional_properties_fail_loudly() -> None:
     bad_vendor["enforcement_points"]["aws-nsg-billing"]["vendor"] = "UNSUPPORTED_VENDOR"
     assert _validate_both(bad_vendor, topo_schema)
 
-    # Invalid CIDR in networks
+    # Leading-zero CIDR rejected in routing_topology
+    leading_zero_topo = copy.deepcopy(topo)
+    leading_zero_topo["zones"]["aws-eu-west-vpc"]["subnets"] = ["010.100.0.0/16"]
+    assert _validate_both(leading_zero_topo, topo_schema)
+
+    # Invalid CIDR & leading-zero CIDR in networks
     net_schema = _load_schema("networks.schema.json")
     nets = _load_yaml(POC_DIR / "policies" / "networks.yaml")
-    bad_cidr = copy.deepcopy(nets)
-    bad_cidr["networks"]["AP_BILLING_WEB"]["values"] = ["999.999.1.1/32"]
-    assert _validate_both(bad_cidr, net_schema)
+    for bad_val in ("999.999.1.1/32", "010.100.1.10/32", "10.100.1.01/32", "10.100.1.0/08"):
+        bad_cidr = copy.deepcopy(nets)
+        bad_cidr["networks"]["AP_BILLING_WEB"]["values"] = [bad_val]
+        assert _validate_both(bad_cidr, net_schema), f"Expected CIDR {bad_val!r} to be rejected"
 
-    # Out-of-range port & null protocol in services
+    # Out-of-range integer & string ports, leading-zero ports, & null protocol in services
     svc_schema = _load_schema("services.schema.json")
     svcs = _load_yaml(POC_DIR / "policies" / "services.yaml")
-    bad_svc = copy.deepcopy(svcs)
-    bad_svc["services"]["HTTPS"]["port"] = 70000
-    assert _validate_both(bad_svc, svc_schema)
+    for bad_port in (70000, 0, "0", "0443", "65536", "99999", "1000-70000"):
+        bad_svc = copy.deepcopy(svcs)
+        bad_svc["services"]["HTTPS"]["port"] = bad_port
+        assert _validate_both(bad_svc, svc_schema), f"Expected port {bad_port!r} to be rejected"
+
+    # Valid port range string & "any" pass cleanly
+    for good_port in ("1024-2048", "1", "65535", "any", 443):
+        good_svc = copy.deepcopy(svcs)
+        good_svc["services"]["HTTPS"]["port"] = good_port
+        assert _validate_both(good_svc, svc_schema) == []
 
     null_svc = copy.deepcopy(svcs)
     null_svc["services"]["HTTPS"]["protocol"] = None
@@ -342,3 +366,33 @@ def test_invalid_enums_cidrs_and_additional_properties_fail_loudly() -> None:
     null_plan = copy.deepcopy(plan)
     null_plan[0]["traversed_enforcement_points"] = None
     assert _validate_both(null_plan, plan_schema)
+
+
+def test_nat_policies_schema_negative_cases() -> None:
+    schema = _load_schema("nat_policies.schema.json")
+    base = _load_yaml(POC_DIR / "policies" / "nat_policies.yaml")
+
+    # Unknown NAT type fails
+    bad_type = copy.deepcopy(base)
+    bad_type["nat_rules"][0]["type"] = "MASQUERADE"
+    assert _validate_both(bad_type, schema)
+
+    # Missing required translated_destination on DNAT fails
+    missing_dst = copy.deepcopy(base)
+    del missing_dst["nat_rules"][0]["translated_destination"]
+    assert _validate_both(missing_dst, schema)
+
+    # Leading-zero CIDR on STATIC_1TO1 fails
+    leading_zero = copy.deepcopy(base)
+    leading_zero["nat_rules"][2]["external_ip"] = "198.051.100.15/32"
+    assert _validate_both(leading_zero, schema)
+
+    # Explicit null on required field fails
+    null_field = copy.deepcopy(base)
+    null_field["nat_rules"][1]["original_source"] = None
+    assert _validate_both(null_field, schema)
+
+    # Unexpected extra field fails
+    extra_field = copy.deepcopy(base)
+    extra_field["nat_rules"][2]["unexpected"] = True
+    assert _validate_both(extra_field, schema)

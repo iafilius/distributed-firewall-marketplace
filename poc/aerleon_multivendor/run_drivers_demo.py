@@ -10,7 +10,6 @@ and Day-2 closed-loop telemetry diagnostics.
 """
 
 import sys
-import json
 from pathlib import Path
 
 # Add src to python path
@@ -42,9 +41,12 @@ def main():
     manager = EnforcementManager(ssot_resolver=ssot)
 
     # Register heterogeneous drivers
-    manager.register_driver(IllumioDriver())
-    manager.register_driver(NsxtDfwDriver())
-    manager.register_driver(AerleonPerimeterDriver(target_platform="checkpoint"))
+    illumio_driver = IllumioDriver()
+    nsxt_driver = NsxtDfwDriver()
+    aerleon_driver = AerleonPerimeterDriver(target_platform="checkpoint")
+    manager.register_driver(illumio_driver)
+    manager.register_driver(nsxt_driver)
+    manager.register_driver(aerleon_driver)
 
     print("  ✓ Nautobot Master SSoT Initialized with 5 Workload Profiles")
     print("  ✓ Registered Drivers: ['illumio-core', 'nsxt-dfw', 'aerleon-perimeter']")
@@ -141,7 +143,7 @@ def main():
     print(f"  Lease ID:        {diag_win.lease_id}")
     print(f"  Overall Health:  {diag_win.overall_health}")
     print(f"  Packets Handled: {diag_win.total_packets:,}")
-    print(f"  Avg Latency:     {diag_win.latency_ms} ms")
+    print(f"  Path Latency:    {diag_win.latency_ms} ms")
     print(f"  Diagnostic Summary: {diag_win.diagnostic_summary}")
     assert diag_win.overall_health == "HEALTHY_ESTABLISHED"
 
@@ -157,6 +159,10 @@ def main():
         provider_env="prod",
         port=8080
     )
+    # Provision dead_lease and simulate 30-day zero-traffic dormancy
+    manager.dispatch_lease(dead_lease, mode=EnforcementMode.ENFORCED_MODE)
+    illumio_driver.set_simulated_traffic("lease-dormant-9999", 0, ConnectionState.DORMANT)
+
     dormant_report = telemetry.audit_dormant_leases([lease_win, lease_vm, dead_lease])
     print(f"  Active Leases Evaluated: {dormant_report.active_leases_evaluated}")
     print(f"  Dormant Leases Detected: {dormant_report.dormant_leases_detected}")

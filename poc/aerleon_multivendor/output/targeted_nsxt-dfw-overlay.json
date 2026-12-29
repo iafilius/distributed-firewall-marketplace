@@ -6,20 +6,217 @@
   "stateful": true,
   "tcp_strict": true,
   "locked": false,
+  "scope": [
+    "/infra/domains/default/groups/sap-erp-app",
+    "/infra/domains/default/groups/sap-erp-db",
+    "/infra/domains/default/groups/ap-billing-web",
+    "/infra/domains/default/groups/us-legacy-mainframe",
+    "/infra/domains/default/groups/corp-auth-servers",
+    "/infra/domains/default/groups/sec-mgmt-monitoring"
+  ],
   "comments": "Automated Policy generated from Agnostic Marketplace State",
+  "groups": [
+    {
+      "resource_type": "Group",
+      "id": "sap-erp-app",
+      "display_name": "SAP_ERP_APP",
+      "description": "Private Cloud VMware SAP S/4HANA Application Servers",
+      "path": "/infra/domains/default/groups/sap-erp-app",
+      "expression": [
+        {
+          "resource_type": "IPAddressExpression",
+          "ip_addresses": [
+            "10.60.1.50/32"
+          ]
+        }
+      ]
+    },
+    {
+      "resource_type": "Group",
+      "id": "sap-erp-db",
+      "display_name": "SAP_ERP_DB",
+      "description": "Private Cloud PostgreSQL / HANA Database Cluster",
+      "path": "/infra/domains/default/groups/sap-erp-db",
+      "expression": [
+        {
+          "resource_type": "IPAddressExpression",
+          "ip_addresses": [
+            "10.60.2.10/32"
+          ]
+        }
+      ]
+    },
+    {
+      "resource_type": "Group",
+      "id": "ap-billing-web",
+      "display_name": "AP_BILLING_WEB",
+      "description": "AWS Production Billing Web Frontend Microservices",
+      "path": "/infra/domains/default/groups/ap-billing-web",
+      "expression": [
+        {
+          "resource_type": "IPAddressExpression",
+          "ip_addresses": [
+            "10.100.1.10/32",
+            "10.100.1.11/32"
+          ]
+        }
+      ]
+    },
+    {
+      "resource_type": "Group",
+      "id": "us-legacy-mainframe",
+      "display_name": "US_LEGACY_MAINFRAME",
+      "description": "US East Legacy IBM z16 Mainframe & DB2 Financial Core",
+      "path": "/infra/domains/default/groups/us-legacy-mainframe",
+      "expression": [
+        {
+          "resource_type": "IPAddressExpression",
+          "ip_addresses": [
+            "192.168.100.50/32"
+          ]
+        }
+      ]
+    },
+    {
+      "resource_type": "Group",
+      "id": "corp-auth-servers",
+      "display_name": "CORP_AUTH_SERVERS",
+      "description": "Corporate Active Directory / Kerberos Authentication Cluster",
+      "path": "/infra/domains/default/groups/corp-auth-servers",
+      "expression": [
+        {
+          "resource_type": "IPAddressExpression",
+          "ip_addresses": [
+            "10.50.0.0/24"
+          ]
+        }
+      ]
+    },
+    {
+      "resource_type": "Group",
+      "id": "sec-mgmt-monitoring",
+      "display_name": "SEC_MGMT_MONITORING",
+      "description": "Centralized Prometheus, Wazuh & SIEM Telemetry Scrapers",
+      "path": "/infra/domains/default/groups/sec-mgmt-monitoring",
+      "expression": [
+        {
+          "resource_type": "IPAddressExpression",
+          "ip_addresses": [
+            "172.16.10.0/24"
+          ]
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "resource_type": "Service",
+      "id": "postgresql",
+      "display_name": "POSTGRESQL",
+      "description": "PostgreSQL / SAP HANA Database Protocol",
+      "path": "/infra/services/postgresql",
+      "service_entries": [
+        {
+          "resource_type": "L4PortSetServiceEntry",
+          "id": "postgresql-entry",
+          "display_name": "POSTGRESQL",
+          "l4_protocol": "TCP",
+          "destination_ports": [
+            "5432"
+          ]
+        }
+      ]
+    },
+    {
+      "resource_type": "Service",
+      "id": "sap-rfc",
+      "display_name": "SAP_RFC",
+      "description": "SAP Gateway & RFC Dispatcher Protocol",
+      "path": "/infra/services/sap-rfc",
+      "service_entries": [
+        {
+          "resource_type": "L4PortSetServiceEntry",
+          "id": "sap-rfc-entry",
+          "display_name": "SAP_RFC",
+          "l4_protocol": "TCP",
+          "destination_ports": [
+            "3300"
+          ]
+        }
+      ]
+    },
+    {
+      "resource_type": "Service",
+      "id": "ibm-tn3270",
+      "display_name": "IBM_TN3270",
+      "description": "IBM Mainframe TN3270 Terminal & DB2 Connect",
+      "path": "/infra/services/ibm-tn3270",
+      "service_entries": [
+        {
+          "resource_type": "L4PortSetServiceEntry",
+          "id": "ibm-tn3270-entry",
+          "display_name": "IBM_TN3270",
+          "l4_protocol": "TCP",
+          "destination_ports": [
+            "3270"
+          ]
+        }
+      ]
+    },
+    {
+      "resource_type": "Service",
+      "id": "ldap-secure",
+      "display_name": "LDAP_SECURE",
+      "description": "Secure Directory Services (LDAPS)",
+      "path": "/infra/services/ldap-secure",
+      "service_entries": [
+        {
+          "resource_type": "L4PortSetServiceEntry",
+          "id": "ldap-secure-entry",
+          "display_name": "LDAP_SECURE",
+          "l4_protocol": "TCP",
+          "destination_ports": [
+            "636"
+          ]
+        }
+      ]
+    },
+    {
+      "resource_type": "Service",
+      "id": "prometheus-node-exporter",
+      "display_name": "PROMETHEUS_NODE_EXPORTER",
+      "description": "Prometheus Host & Container Telemetry Agent",
+      "path": "/infra/services/prometheus-node-exporter",
+      "service_entries": [
+        {
+          "resource_type": "L4PortSetServiceEntry",
+          "id": "prometheus-node-exporter-entry",
+          "display_name": "PROMETHEUS_NODE_EXPORTER",
+          "l4_protocol": "TCP",
+          "destination_ports": [
+            "9100"
+          ]
+        }
+      ]
+    }
+  ],
   "rules": [
     {
       "id": "ew-nsxt-sap-app-to-db",
       "display_name": "ew-nsxt-sap-app-to-db",
       "sequence_number": 10,
       "source_groups": [
-        "10.60.1.50/32"
+        "/infra/domains/default/groups/sap-erp-app"
       ],
       "destination_groups": [
-        "10.60.2.10/32"
+        "/infra/domains/default/groups/sap-erp-db"
       ],
       "services": [
-        "/policy/api/v1/infra/services/POSTGRESQL"
+        "/infra/services/postgresql"
+      ],
+      "scope": [
+        "/infra/domains/default/groups/sap-erp-app",
+        "/infra/domains/default/groups/sap-erp-db"
       ],
       "action": "ALLOW",
       "logged": true,
@@ -32,14 +229,17 @@
       "display_name": "ns-aws-billing-to-sap-erp",
       "sequence_number": 20,
       "source_groups": [
-        "10.100.1.10/32",
-        "10.100.1.11/32"
+        "/infra/domains/default/groups/ap-billing-web"
       ],
       "destination_groups": [
-        "10.60.1.50/32"
+        "/infra/domains/default/groups/sap-erp-app"
       ],
       "services": [
-        "/policy/api/v1/infra/services/SAP_RFC"
+        "/infra/services/sap-rfc"
+      ],
+      "scope": [
+        "/infra/domains/default/groups/ap-billing-web",
+        "/infra/domains/default/groups/sap-erp-app"
       ],
       "action": "ALLOW",
       "logged": true,
@@ -52,13 +252,17 @@
       "display_name": "ns-sap-erp-to-us-mainframe",
       "sequence_number": 30,
       "source_groups": [
-        "10.60.1.50/32"
+        "/infra/domains/default/groups/sap-erp-app"
       ],
       "destination_groups": [
-        "192.168.100.50/32"
+        "/infra/domains/default/groups/us-legacy-mainframe"
       ],
       "services": [
-        "/policy/api/v1/infra/services/IBM_TN3270"
+        "/infra/services/ibm-tn3270"
+      ],
+      "scope": [
+        "/infra/domains/default/groups/sap-erp-app",
+        "/infra/domains/default/groups/us-legacy-mainframe"
       ],
       "action": "ALLOW",
       "logged": true,
@@ -71,16 +275,17 @@
       "display_name": "ns-global-auth-access",
       "sequence_number": 40,
       "source_groups": [
-        "10.100.1.10/32",
-        "10.100.1.11/32",
-        "10.200.1.50/32",
-        "10.60.1.50/32"
+        "/infra/domains/default/groups/sap-erp-app"
       ],
       "destination_groups": [
-        "10.50.0.0/24"
+        "/infra/domains/default/groups/corp-auth-servers"
       ],
       "services": [
-        "/policy/api/v1/infra/services/LDAP_SECURE"
+        "/infra/services/ldap-secure"
+      ],
+      "scope": [
+        "/infra/domains/default/groups/sap-erp-app",
+        "/infra/domains/default/groups/corp-auth-servers"
       ],
       "action": "ALLOW",
       "logged": true,
@@ -93,23 +298,50 @@
       "display_name": "ns-global-telemetry-ingestion",
       "sequence_number": 50,
       "source_groups": [
-        "172.16.10.0/24"
+        "/infra/domains/default/groups/sec-mgmt-monitoring"
       ],
       "destination_groups": [
-        "10.100.1.10/32",
-        "10.100.1.11/32",
-        "10.200.1.50/32",
-        "10.60.1.50/32",
-        "192.168.100.50/32"
+        "/infra/domains/default/groups/sap-erp-app"
       ],
       "services": [
-        "/policy/api/v1/infra/services/PROMETHEUS_NODE_EXPORTER"
+        "/infra/services/prometheus-node-exporter"
+      ],
+      "scope": [
+        "/infra/domains/default/groups/sec-mgmt-monitoring",
+        "/infra/domains/default/groups/sap-erp-app"
       ],
       "action": "ALLOW",
       "logged": true,
       "direction": "IN_OUT",
       "ip_protocol": "IPV4_IPV6",
       "notes": "Global SecOps Telemetry: Scraping metrics across all environments"
+    },
+    {
+      "id": "default-deny-all",
+      "display_name": "default-deny-all",
+      "sequence_number": 60,
+      "source_groups": [
+        "ANY"
+      ],
+      "destination_groups": [
+        "ANY"
+      ],
+      "services": [
+        "ANY"
+      ],
+      "scope": [
+        "/infra/domains/default/groups/sap-erp-app",
+        "/infra/domains/default/groups/sap-erp-db",
+        "/infra/domains/default/groups/ap-billing-web",
+        "/infra/domains/default/groups/us-legacy-mainframe",
+        "/infra/domains/default/groups/corp-auth-servers",
+        "/infra/domains/default/groups/sec-mgmt-monitoring"
+      ],
+      "action": "DROP",
+      "logged": true,
+      "direction": "IN_OUT",
+      "ip_protocol": "IPV4_IPV6",
+      "notes": "Zero-Trust Implicit Drop Baseline"
     }
   ]
 }

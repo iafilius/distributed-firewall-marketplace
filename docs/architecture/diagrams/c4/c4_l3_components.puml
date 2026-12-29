@@ -21,7 +21,7 @@ package "Policy & Domain Models (src/models.py & policies/)" as pkg_models #F8FA
 
 package "Policy Guardrail Engine (src/opa_evaluator.py)" as pkg_opa #EFF6FF {
   component "<b>OpaGuardrailEvaluator</b>\nevaluate(payload)\ncompile_wasm(output_dir)" as opa_eval #2563EB;text:FFFFFF
-  artifact "<b>guardrails.rego</b>\n6 hard deny rules +\nRBAC emergency_override" as rego #BFDBFE
+  artifact "<b>guardrails.rego</b>\n6 hard deny rules +\nRBAC drop-only emergency_override" as rego #BFDBFE
 }
 
 package "Two-Tier Topology & Compilation (src/)" as pkg_topo #FEF3C7 {

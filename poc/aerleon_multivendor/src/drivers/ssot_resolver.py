@@ -8,6 +8,7 @@ VM security tags, and physical hosting fabrics.
 ==============================================================================
 """
 
+import copy
 from typing import Dict, Optional
 from .base import WorkloadContext, FabricType
 
@@ -124,8 +125,9 @@ class NautobotSSoTResolver:
 
     def register_workload(self, context: WorkloadContext):
         key = f"{context.app_id}:{context.environment}"
-        self._inventory[key] = context
+        self._inventory[key] = copy.deepcopy(context)
 
     def resolve_workload(self, app_id: str, environment: str) -> Optional[WorkloadContext]:
         key = f"{app_id}:{environment}"
-        return self._inventory.get(key)
+        ctx = self._inventory.get(key)
+        return copy.deepcopy(ctx) if ctx is not None else None

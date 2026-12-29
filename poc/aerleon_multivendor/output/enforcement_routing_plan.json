@@ -141,6 +141,15 @@
     "destinations": [
       "ANY"
     ],
-    "traversed_enforcement_points": []
+    "traversed_enforcement_points": [
+      "aws-network-firewall-eu",
+      "aws-nsg-billing",
+      "azure-firewall-eu",
+      "azure-nsg-payment",
+      "checkpoint-core-eu",
+      "cisco-core-router",
+      "nsxt-dfw-overlay",
+      "paloalto-us-east"
+    ]
   }
 ]

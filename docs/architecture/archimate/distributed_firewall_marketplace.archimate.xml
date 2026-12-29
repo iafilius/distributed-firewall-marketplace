@@ -54,7 +54,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/opa_evaluator.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">SecOps Policy Engineering (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-003</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Day-1 Request Gate and Break-Glass Override</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_opa_demo.py</value></property>
       </properties>
@@ -66,7 +66,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/ssot_resolver.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">NetOps SSoT Platform Team (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-003</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002, ADR-004, ADR-005</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Day-1 Resolution and Day-2 Dynamic Scaling</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
       </properties>
@@ -78,7 +78,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/topology_router.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">NetOps Routing Platform Team (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-003</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Day-1 Path Planning and Targeted Filtering</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
       </properties>
@@ -90,7 +90,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/migration_bridge.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Platform Automation Engineering (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002, ADR-006</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Day-1 Compilation and SVC-08 Vendor Cutover</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
       </properties>
@@ -102,7 +102,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/manager.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Platform Control Plane Team (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004, ADR-005</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Day-1 Dispatch and Day-2 Revocation / Quarantine</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
       </properties>
@@ -150,7 +150,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/aerleon.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Perimeter and Cloud NetOps Squad (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004, ADR-005</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002, ADR-004</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Perimeter Gateway and Cloud VPC Enforcement</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
       </properties>
@@ -162,7 +162,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/telemetry.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Observability and SRE Platform Team (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-006</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004, ADR-005, ADR-006</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Day-2 Diagnostics, Drift and Zombie Pruning</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
       </properties>
@@ -183,11 +183,11 @@
     <!-- ==================== DATA OBJECTS ==================== -->
     <element identifier="el-do-rego" xsi:type="DataObject">
       <name xml:lang="en">Enterprise Guardrails Policy (guardrails.rego)</name>
-      <documentation xml:lang="en">Declarative OPA Rego policy defining five hard security invariants (environment isolation, cleartext ban, blast radius, sandbox TTL, ticket ref) and emergency override.</documentation>
+      <documentation xml:lang="en">Declarative OPA Rego policy defining six hard security invariants (including Guardrail 6 break-glass RBAC &amp; drop-only quarantine) and emergency override.</documentation>
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/policies/guardrails.rego</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">SecOps Governance Board (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-003</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Policy Authoring and Wasm Compilation Input</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_opa_demo.py</value></property>
       </properties>
@@ -199,7 +199,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/data/routing_topology.json</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">NetOps Routing Architecture Team (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-003</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Topology Graph Input for Path Solver</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
       </properties>
@@ -211,7 +211,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/models.py; poc/aerleon_multivendor/policies/policies.yaml</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Platform Automation Engineering (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002, ADR-006</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Desired-State Policy Representation</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
       </properties>
@@ -223,7 +223,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/base.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Platform Control Plane Team (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004, ADR-006</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004, ADR-005, ADR-006</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Runtime Lease, Diagnostic and Audit Payload</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
       </properties>
@@ -236,7 +236,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/opa_evaluator.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">SecOps Policy Engineering (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-003</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Client-Side and CI Policy Execution</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_opa_demo.py</value></property>
       </properties>
@@ -248,7 +248,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">openspec/specs/configuration-management/spec.md</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Platform Engineering and Release Ops (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-001, ADR-005</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-001, ADR-006</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Declarative GitOps Audit and Rollback Spine</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
       </properties>
@@ -260,7 +260,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">openspec/specs/verification-testing/spec.md</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">NetOps Verification Squad (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-006</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Pre-Flight Change Verification Gate</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">openspec/specs/verification-testing/spec.md</value></property>
       </properties>
@@ -272,7 +272,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/ssot_resolver.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">NetOps SSoT Team (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-003</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002, ADR-004, ADR-005</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Authoritative Inventory and Metadata Resolution</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
       </properties>
@@ -284,7 +284,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">openspec/specs/visibility-telemetry/spec.md</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">SecOps SIEM and Observability Team (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-006</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005, ADR-006</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Day-2 Visibility, Safety Hold and Audit Trail</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
       </properties>
@@ -297,7 +297,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/nsxt.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Vendor ProSupport (Layer 1) / SDN Ops (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004, ADR-005</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002, ADR-004, ADR-006</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Private Cloud ESXi East-West Enforcement</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
       </properties>
@@ -309,7 +309,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/migration_bridge.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Cloud Provider SLA (Layer 1) / Cloud NetOps (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002, ADR-006</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">AWS VPC Intra-Zone East-West Enforcement</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
       </properties>
@@ -321,7 +321,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/migration_bridge.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Cloud Provider SLA (Layer 1) / Cloud NetOps (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002, ADR-006</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Azure VNet Intra-Zone East-West Enforcement</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
       </properties>
@@ -345,7 +345,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/migration_bridge.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Cloud Provider SLA (Layer 1) / Cloud NetOps (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002, ADR-006</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">AWS Transit North-South Enforcement</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
       </properties>
@@ -357,7 +357,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/migration_bridge.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Cloud Provider SLA (Layer 1) / Cloud NetOps (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002, ADR-006</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Azure Hub North-South Enforcement</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
       </properties>
@@ -369,7 +369,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/aerleon.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Vendor ProSupport (Layer 1) / Perimeter NetOps (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004, ADR-005</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002, ADR-004, ADR-006</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">DMZ Perimeter Enforcement and Reverse Migration</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
       </properties>
@@ -381,7 +381,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/migration_bridge.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Vendor ProSupport (Layer 1) / WAN NetOps (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002, ADR-006</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Transit WAN Backbone Enforcement</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
       </properties>
@@ -393,7 +393,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/migration_bridge.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Vendor ProSupport (Layer 1) / DC NetOps (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002, ADR-006</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Legacy DC Perimeter Enforcement</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
       </properties>
@@ -435,7 +435,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/migration_bridge.py; openspec/specs/verification-testing/spec.md</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Platform Automation Squad (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002, ADR-006</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Gate 1 to Gate 2 Delivery</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
       </properties>
@@ -447,7 +447,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/manager.py; poc/aerleon_multivendor/src/drivers/base.py</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Enforcement Driver Squad (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004, ADR-005</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Gate 2 Pilot Delivery</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
       </properties>
@@ -459,7 +459,7 @@
       <properties>
         <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/telemetry.py; openspec/specs/publication-engine/spec.md</value></property>
         <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">SRE, SecOps and Governance Squad (Layer 2)</value></property>
-        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-006, ADR-007</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005, ADR-006, ADR-007</value></property>
         <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Gate 3 Production Rollout</value></property>
         <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 scripts/export_publications.py --dry-run</value></property>
       </properties>

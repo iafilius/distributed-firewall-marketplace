@@ -23,5 +23,5 @@ nat_rules:
   - name: static-1to1-auth-cluster
     type: STATIC_1TO1
     internal_ip: 10.50.0.15/32 # Real Domain Controller IP
-    external_ip: 192.168.100.15/32 # Routable Transit IP
+    external_ip: 198.51.100.15/32 # Routable RFC 5737 Transit IP
     comment: "Bi-directional 1:1 Static NAT for Auth Sync"

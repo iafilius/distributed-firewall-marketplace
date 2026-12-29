@@ -22,7 +22,7 @@ package "Universal Distributed Firewall Marketplace [System Boundary]" as sys #F
 
   package "Tier 1: Headless Consumption & Instant Policy" as t1 #EFF6FF {
     rectangle "<b>Developer Portal Plugin & CLI</b>\n[TypeScript / Python CLI]\nSelf-service catalog (SVC-01),\nlease requests (SVC-02), debugger" as portal #1D4ED8;text:FFFFFF;line:1E3A8A
-    rectangle "<b>In-Process OPA Wasm Engine</b>\n[WebAssembly / policy.wasm]\n< 1ms browser & CLI evaluation\nof guardrails.rego (5 hard denies)" as wasm #2563EB;text:FFFFFF;line:1E40AF
+    rectangle "<b>In-Process OPA Wasm Engine</b>\n[WebAssembly / policy.wasm]\n< 1ms browser & CLI evaluation\nof guardrails.rego (6 hard denies)" as wasm #2563EB;text:FFFFFF;line:1E40AF
   }
 
   package "Tier 2: Authoritative SSoT & Routing Intelligence" as t2 #ECFDF5 {

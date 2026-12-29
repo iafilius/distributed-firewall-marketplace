@@ -12,7 +12,25 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Dict, List, Optional, Any
-from datetime import datetime
+
+
+class ActiveTrafficSafetyHoldError(RuntimeError):
+    """
+    Raised by EnforcementManager.revoke_lease() when active traffic is observed
+    on a lease and force=False (SAFETY_HOLD_ACTIVE_TRAFFIC circuit breaker).
+    """
+
+    def __init__(self, lease_id: str, total_packets: int, message: Optional[str] = None):
+        self.lease_id = lease_id
+        self.total_packets = total_packets
+        self.state = "SAFETY_HOLD_ACTIVE_TRAFFIC"
+        super().__init__(
+            message
+            or (
+                f"SAFETY_HOLD_ACTIVE_TRAFFIC: Refusing to revoke active lease '{lease_id}' "
+                f"with {total_packets:,} observed packets. Pass force=True to override."
+            )
+        )
 
 
 class FabricType(Enum):
@@ -24,8 +42,8 @@ class FabricType(Enum):
 
 
 class EnforcementMode(Enum):
-    TEST_MODE = "test-mode"         # Passive audit/illumination without packet drops
-    ENFORCED_MODE = "enforced-mode" # Active block/quarantine enforcement
+    TEST_MODE = "test-mode"          # Passive audit/illumination without packet drops
+    ENFORCED_MODE = "enforced-mode"  # Active block/quarantine enforcement
 
 
 class ConnectionState(Enum):

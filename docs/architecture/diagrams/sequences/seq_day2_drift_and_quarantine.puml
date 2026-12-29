@@ -47,52 +47,59 @@ alt total_packets == 0 (DORMANT Zombie Lease Confirmed)
   mgr --> soc : Revocation confirmed (zero orphan terms)
   deactivate mgr
 else total_packets > 0 (Active Flow Detected — Circuit Breaker)
-  telem --> soc : <b>SAFETY_HOLD</b> (Active traffic verified; auto-prune BLOCKED)
+  telem --> soc : <b>SAFETY_HOLD_ACTIVE_TRAFFIC</b> (Active traffic verified; auto-prune BLOCKED)
   note over telem, soc #FEF3C7
     Active-Traffic Circuit Breaker prevents "blind pruning" outages
     when CMDB/TTL metadata lags behind live production sockets.
   end note
-  telem -> ledger : Log SAFETY_HOLD alert -> Notify App Owner for renewal attestation
+  telem -> ledger : Log SAFETY_HOLD_ACTIVE_TRAFFIC alert -> Notify App Owner for renewal attestation
 end
 deactivate telem
 
-group Out-of-Band Drift Reconciliation Loop (SVC-07)
-  drv -> ledger : Periodic live state hash vs. GitOps desired-state hash
+group Out-of-Band Drift Detection Loop — Non-Destructive (SVC-07)
+  drv -> ledger : SuzieQ / controller polls live state hash vs. GitOps desired-state hash
   alt Out-of-Band Manual Edit Detected
-    ledger -> mgr : Emit DriftDetected event -> Re-dispatch canonical GitOps state
-    mgr -> drv : Reconcile ruleset back to Git SHA (< 15 min SLA)
-    drv -> ledger : Log RFC 5424 drift remediation event to SIEM
+    ledger -> soc : Emit <b>ROGUE_RULE_ANOMALY</b> with diff payload (NO blind overwrite)
+    note over ledger, soc #FEF3C7
+      Non-destructive drift policy preserves emergency manual hotfixes
+      until SecOps triages: codify into Git OR approve scheduled remediation.
+    end note
+    soc -> ledger : Open SecOps triage ticket & log RFC 5424 anomaly event to SIEM
   end
 end
 
 == Part B: SOC Break-Glass Priority-0 Quarantine & Atomic GitOps Rollback (SVC-05) ==
 
-soc -> opa : evaluate(workload_id, is_emergency_quarantine=True)
+soc -> opa : evaluate(workload_id, is_emergency_quarantine=True,\naction="DROP", ticket_ref="INCIDENT-2026-0911",\nserver_auth_context={role="secops-breakglass", verified=True})
 activate opa
-opa -> opa : Verify emergency_override == True\n(Bypasses standard change ticket & SLA queue)
+opa -> opa : Strip untrusted client auth_context (OpaGuardrailEvaluator)\nEvaluate Guardrail 6 (BREAKGLASS_RBAC_VIOLATION):\nverify role, actor, action="DROP", ticket_ref="INCIDENT-*"
 opa -> ledger : Emit high-severity Break-Glass audit event to SIEM
-opa --> soc : OVERRIDE_AUTHORIZED (Priority-0)
+opa --> soc : OVERRIDE_AUTHORIZED (emergency_override == True, Priority-0)
 deactivate opa
 
 soc -> mgr : emergency_quarantine(app_id, environment)
 activate mgr
-mgr -> mgr : Resolve WorkloadContext from Nautobot SSoT
+mgr -> mgr : Resolve WorkloadContext from Nautobot SSoT &\nmatch supporting fabric driver(s) (fallback: aerleon-perimeter for K8S_POD)
 
-par Instantaneous Priority-0 Datapath Isolation (< 10 seconds SLA)
+alt FabricType == BARE_METAL
   mgr -> drv : IllumioDriver.emergency_quarantine()\n-> Apply [env=quarantine] label (WFP / nftables block)
   activate drv
   drv --> mgr : QuarantineResult (quarantine-pce-<workload>)
-else
+  deactivate drv
+else FabricType == ESXI_VM
   mgr -> drv : NsxtDfwDriver.emergency_quarantine()\n-> Add VM to nsg-quarantine-<workload> (vsip vNIC drop)
+  activate drv
   drv --> mgr : QuarantineResult (nsg-quarantine-<workload>)
-else
+  deactivate drv
+else FabricType == PERIMETER_GATEWAY / CLOUD_VPC / K8S_POD (Fallback)
   mgr -> drv : AerleonPerimeterDriver.emergency_quarantine()\n-> Push immediate drop-all-<workload> perimeter ACL
+  activate drv
   drv --> mgr : QuarantineResult (drop-all-<workload>)
   deactivate drv
 end
 
 mgr -> ledger : Persist QuarantineResult receipts & isolation timestamp
-mgr --> soc : 100% workload isolation confirmed across all fabrics
+mgr --> soc : Workload isolation confirmed on matched enforcement fabric(s)
 deactivate mgr
 
 ... Forensic Triage & Remediation Completed by SOC ...
