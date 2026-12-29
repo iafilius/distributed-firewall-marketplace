@@ -1,0 +1,57 @@
+@startuml ddd_bounded_contexts
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam roundCorner 12
+skinparam ArrowColor #334155
+skinparam ArrowFontColor #1E293B
+skinparam ArrowFontSize 10
+skinparam ArrowThickness 1.5
+skinparam packageStyle rectangle
+
+title <b>Domain-Driven Design (DDD) — Bounded Contexts & Context Map</b>\nUniversal Distributed Firewall Marketplace
+
+package "BC-1: Marketplace & Subscription Context" as bc1 #DBEAFE;line:1D4ED8 {
+  rectangle "<b>Aggregates & Value Objects</b>\n- ServiceContract (Published Port/Proto)\n- ServiceSubscriptionLease (Ephemeral TTL)\n- TrustMatrixApproval (Distance 0 vs Cross-Zone)\n<i>Services: SVC-01, SVC-02</i>" as bc1_c #FFFFFF;line:93C5FD
+}
+
+package "BC-2: Policy Governance & Guardrail Context" as bc2 #FEE2E2;line:B91C1C {
+  rectangle "<b>Aggregates & Value Objects</b>\n- GuardrailPolicySet (guardrails.rego)\n- WasmPolicyBundle (policy.wasm, < 1ms)\n- EmergencyOverride (Break-Glass Flag)\n<i>Controls: 5 Hard Deny Invariants</i>" as bc2_c #FFFFFF;line:FCA5A5
+}
+
+package "BC-3: SSoT & Topology Routing Context" as bc3 #D1FAE5;line:047857 {
+  rectangle "<b>Aggregates & Value Objects</b>\n- WorkloadContext (4D RAEL, FabricType)\n- SecurityZoneGraph (routing_topology.json)\n- EnforcementPathVector (EW -> NS -> EW)\n<i>Code: ssot_resolver.py, topology_router.py</i>" as bc3_c #FFFFFF;line:6EE7B9
+}
+
+package "BC-4: Verification & Compilation Context" as bc4 #FEF3C7;line:B45309 {
+  rectangle "<b>Aggregates & Value Objects</b>\n- FirewallPolicyBundle (PolicyRule, NatRule)\n- BatfishProofReport (Reachability / Shadow)\n- VendorArtifactSet (8 Target Configs)\n<i>Code: models.py, migration_bridge.py</i>" as bc4_c #FFFFFF;line:FCD34D
+}
+
+package "BC-5: Enforcement Anti-Corruption Context" as bc5 #EDE9FE;line:6D28D9 {
+  rectangle "<b>Aggregates & ACL Contract</b>\n- IEnforcementDriver (Uniform ACL)\n- DynamicPayload / ProvisionResult\n- QuarantineResult (Priority-0 Isolation)\n<i>Code: base.py, manager.py, illumio/nsxt/aerleon</i>" as bc5_c #FFFFFF;line:C4B5FD
+}
+
+package "BC-6: Observability, Drift & Compliance Context" as bc6 #E0F2FE;line:0369A1 {
+  rectangle "<b>Aggregates & Value Objects</b>\n- FlowTelemetryResult (ESTABLISHED/DORMANT)\n- DormantLeaseReport (30d Safety Hold)\n- ComplianceEvidenceBinder (SVC-06 / SVC-07)\n<i>Code: telemetry.py, export_publications.py</i>" as bc6_c #FFFFFF;line:7DD3FC
+}
+
+cloud "<b>External Vendor Control Planes</b>\nIllumio PCE, NSX-T Policy API,\nAWS/Azure APIs, Check Point, Cisco, PAN-OS" as ext_vendors #F1F5F9;line:64748B
+
+' --- Context Map Relationships ---
+bc2 --> bc1 : "<b>Published Language (PL)</b>\npolicy.wasm binary +\nGuardrail Decision Schema"
+bc1 --> bc3 : "<b>Customer / Supplier</b>\nResolves AP identity ->\nWorkloadContext & Path"
+bc3 --> bc4 : "<b>Open Host Service (OHS)</b>\nFiltered PolicyBundle +\nEnforcementPoint List"
+bc4 --> bc5 : "<b>Customer / Supplier</b>\nVerified Policy Intent +\nTarget Driver Dispatch"
+bc2 --> bc5 : "<b>Conformist (CF)</b>\nEmergencyOverride triggers\nPriority-0 Quarantine"
+bc5 --> ext_vendors : "<b>Anti-Corruption Layer (ACL)</b>\nTranslates domain intent;\nisolates vendor API churn"
+bc5 --> bc6 : "<b>Published Language (PL)</b>\nFlowTelemetryResult &\nDrift Hash Events"
+bc6 --> bc1 : "<b>Feedback Loop</b>\nSAFETY_HOLD or Dormant\nPrune Trigger (SVC-04)"
+
+legend bottom
+  <b>DDD Context Map Legend:</b>
+  <b>ACL</b> = Anti-Corruption Layer (isolates domain from vendor schemas)  |  <b>OHS/PL</b> = Open Host Service / Published Language
+  <b>Customer/Supplier</b> = Upstream capability serving downstream lifecycle  |  <b>CF</b> = Conformist to security authority
+endlegend
+@enduml

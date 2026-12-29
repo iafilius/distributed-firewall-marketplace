@@ -8,13 +8,13 @@ set -euo pipefail
 echo '>>> [Check Point] Starting API Object Provisioning...'
 
 # --- 1. Network Objects & Hosts ---
-mgmt_cli -r true add host name "AP_BILLING_WEB_1" ipv4-address "203.0.113.10" comments "AWS Production Billing Web Frontend Microservices" --format json
-mgmt_cli -r true add host name "AP_BILLING_WEB_2" ipv4-address "203.0.113.11" comments "AWS Production Billing Web Frontend Microservices" --format json
+mgmt_cli -r true add host name "AP_BILLING_WEB_1" ipv4-address "10.100.1.10" comments "AWS Production Billing Web Frontend Microservices" --format json
+mgmt_cli -r true add host name "AP_BILLING_WEB_2" ipv4-address "10.100.1.11" comments "AWS Production Billing Web Frontend Microservices" --format json
 mgmt_cli -r true add host name "AP_BILLING_DB" ipv4-address "10.100.2.10" comments "AWS Aurora MySQL Database Cluster" --format json
 mgmt_cli -r true add host name "AP_PAYMENT_WEB" ipv4-address "10.200.1.50" comments "Azure PCI Payment Processing Web Gateway" --format json
 mgmt_cli -r true add host name "AP_PAYMENT_DB" ipv4-address "10.200.2.50" comments "Azure SQL Managed Instance (Encrypted Cardholder Data)" --format json
 mgmt_cli -r true add host name "SAP_ERP_APP" ipv4-address "10.60.1.50" comments "Private Cloud VMware SAP S/4HANA Application Servers" --format json
-mgmt_cli -r true add host name "SAP_ERP_DB" ipv4-address "198.51.200.10" comments "Private Cloud PostgreSQL / HANA Database Cluster" --format json
+mgmt_cli -r true add host name "SAP_ERP_DB" ipv4-address "10.60.2.10" comments "Private Cloud PostgreSQL / HANA Database Cluster" --format json
 mgmt_cli -r true add network name "CORP_AUTH_SERVERS" subnet4 "10.50.0.0" mask-length4 24 comments "Corporate Active Directory / Kerberos Authentication Cluster" --format json
 mgmt_cli -r true add network name "SEC_MGMT_MONITORING" subnet4 "172.16.10.0" mask-length4 24 comments "Centralized Prometheus, Wazuh & SIEM Telemetry Scrapers" --format json
 mgmt_cli -r true add host name "US_LEGACY_MAINFRAME" ipv4-address "192.168.100.50" comments "US East Legacy IBM z16 Mainframe & DB2 Financial Core" --format json

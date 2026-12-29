@@ -9,7 +9,7 @@ AWS Security Groups) for edge border gateways and transit routing boundaries.
 """
 
 from typing import List, Dict, Any
-from datetime import datetime
+from datetime import datetime, timezone
 from .base import (
     IEnforcementDriver,
     FabricType,
@@ -97,7 +97,7 @@ class AerleonPerimeterDriver(IEnforcementDriver):
             "lease": lease,
             "compiled": compiled,
             "mode": mode,
-            "provisioned_at": datetime.utcnow().isoformat() + "Z"
+            "provisioned_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         }
 
         return ProvisionResult(
@@ -126,7 +126,7 @@ class AerleonPerimeterDriver(IEnforcementDriver):
                 state=ConnectionState.ESTABLISHED,
                 packets_transferred=88400,
                 bytes_transferred=45100000,
-                last_flow_timestamp=datetime.utcnow().isoformat() + "Z",
+                last_flow_timestamp=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                 latency_ms=1.85,
                 drop_reason=None
             )

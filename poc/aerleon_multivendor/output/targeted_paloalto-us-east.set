@@ -6,13 +6,13 @@ set cli config-output-format set
 configure
 
 # --- 1. Address Objects ---
-set address AP_BILLING_WEB_1 ip-netmask 203.0.113.10/32 description "AWS Production Billing Web Frontend Microservices"
-set address AP_BILLING_WEB_2 ip-netmask 203.0.113.11/32 description "AWS Production Billing Web Frontend Microservices"
+set address AP_BILLING_WEB_1 ip-netmask 10.100.1.10/32 description "AWS Production Billing Web Frontend Microservices"
+set address AP_BILLING_WEB_2 ip-netmask 10.100.1.11/32 description "AWS Production Billing Web Frontend Microservices"
 set address AP_BILLING_DB ip-netmask 10.100.2.10/32 description "AWS Aurora MySQL Database Cluster"
 set address AP_PAYMENT_WEB ip-netmask 10.200.1.50/32 description "Azure PCI Payment Processing Web Gateway"
 set address AP_PAYMENT_DB ip-netmask 10.200.2.50/32 description "Azure SQL Managed Instance (Encrypted Cardholder Data)"
 set address SAP_ERP_APP ip-netmask 10.60.1.50/32 description "Private Cloud VMware SAP S/4HANA Application Servers"
-set address SAP_ERP_DB ip-netmask 198.51.200.10/32 description "Private Cloud PostgreSQL / HANA Database Cluster"
+set address SAP_ERP_DB ip-netmask 10.60.2.10/32 description "Private Cloud PostgreSQL / HANA Database Cluster"
 set address CORP_AUTH_SERVERS ip-netmask 10.50.0.0/24 description "Corporate Active Directory / Kerberos Authentication Cluster"
 set address SEC_MGMT_MONITORING ip-netmask 172.16.10.0/24 description "Centralized Prometheus, Wazuh & SIEM Telemetry Scrapers"
 set address US_LEGACY_MAINFRAME ip-netmask 192.168.100.50/32 description "US East Legacy IBM z16 Mainframe & DB2 Financial Core"

@@ -1,0 +1,46 @@
+# enforcement-drivers Specification
+
+## Purpose
+
+Defines the pluggable enforcement driver framework, dynamic object compilation, and closed-loop flow telemetry verification across commercial and cloud-native firewalls.
+
+## Requirements
+
+### Requirement: Pluggable Enforcement Driver Interface Contract
+The system SHALL define a uniform driver interface contract (`IEnforcementDriver`) enabling modular policy provisioning, dynamic object compilation, lease revocation, and telemetry inspection across heterogeneous firewall engines.
+
+#### Scenario: Uniform Driver Dispatch
+- **WHEN** a validated service subscription lease is submitted to the intent compiler
+- **THEN** the compiler invokes the targeted driver's `provision_lease()` method without altering core orchestration logic
+
+### Requirement: Illumio Core 4D RAEL Dynamic Object Compilation
+The system SHALL compile declarative service subscription leases into Illumio 4D RAEL labels (Role, Application, Environment, Location) and dispatch atomic draft ruleset commits via the Illumio PCE REST API.
+
+#### Scenario: Provisioning Scoped RuleSet on Illumio PCE
+- **WHEN** a service subscription lease targets a bare-metal or physical Windows cluster workload
+- **THEN** the Illumio driver generates draft service definitions, scopes consumer and provider RAEL labels, and commits the ruleset atomically to active enforcement
+
+### Requirement: VMware NSX-T Dynamic Security Group Policy Generation
+The system SHALL compile declarative service leases into VMware NSX-T distributed firewall security policies scoped to dynamic NSGroup tag membership criteria (`Applied To: NSGroup`).
+
+#### Scenario: Dynamic NSGroup Policy Enforcement
+- **WHEN** a service subscription lease targets workloads hosted on VMware ESXi hypervisors
+- **THEN** the NSX-T driver creates security policies bound dynamically to VM tags, eliminating guest-level agent installations
+
+### Requirement: Dynamic Object Workload Auto-Selection
+The system SHALL automatically select the target enforcement driver by evaluating workload hosting fabric metadata retrieved from the Nautobot Single Source of Truth (SSoT).
+
+#### Scenario: Automatic Hosting Fabric Dispatch
+- **WHEN** an application provider workload is registered in Nautobot as a physical Windows host
+- **THEN** the compiler automatically routes the policy execution to the Illumio driver rather than an ESXi hypervisor filter or edge firewall
+
+### Requirement: Closed-Loop Telemetry and Reachability Verification
+The system SHALL query socket flow telemetry from target enforcement drivers to verify end-to-end reachability and automate dormant lease decommissioning.
+
+#### Scenario: Self-Service Reachability Diagnostics
+- **WHEN** a developer initiates a "Test My Connection" diagnostic query for an active lease
+- **THEN** the system queries the driver telemetry API and returns real-time socket connection states (ESTABLISHED, DROPPED, or DORMANT)
+
+#### Scenario: Dormant Zombie Lease Pruning
+- **WHEN** telemetry monitoring records zero active flows across a 30-day evaluation window for an active lease
+- **THEN** the system marks the lease as dormant and executes automated revocation via the driver interface

@@ -7,7 +7,7 @@
           "Action": "PASS",
           "Header": {
             "Protocol": "TCP",
-            "Source": "203.0.113.10/32",
+            "Source": "10.100.1.10/32",
             "SourcePort": "ANY",
             "Direction": "FORWARD",
             "Destination": "10.200.1.50/32",
@@ -26,7 +26,7 @@
           "Action": "PASS",
           "Header": {
             "Protocol": "TCP",
-            "Source": "203.0.113.11/32",
+            "Source": "10.100.1.11/32",
             "SourcePort": "ANY",
             "Direction": "FORWARD",
             "Destination": "10.200.1.50/32",
@@ -45,7 +45,7 @@
           "Action": "PASS",
           "Header": {
             "Protocol": "TCP",
-            "Source": "203.0.113.10/32",
+            "Source": "10.100.1.10/32",
             "SourcePort": "ANY",
             "Direction": "FORWARD",
             "Destination": "10.60.1.50/32",
@@ -64,7 +64,7 @@
           "Action": "PASS",
           "Header": {
             "Protocol": "TCP",
-            "Source": "203.0.113.11/32",
+            "Source": "10.100.1.11/32",
             "SourcePort": "ANY",
             "Direction": "FORWARD",
             "Destination": "10.60.1.50/32",
@@ -83,7 +83,7 @@
           "Action": "PASS",
           "Header": {
             "Protocol": "TCP",
-            "Source": "203.0.113.10/32",
+            "Source": "10.100.1.10/32",
             "SourcePort": "ANY",
             "Direction": "FORWARD",
             "Destination": "10.50.0.0/24",
@@ -102,7 +102,7 @@
           "Action": "PASS",
           "Header": {
             "Protocol": "TCP",
-            "Source": "203.0.113.11/32",
+            "Source": "10.100.1.11/32",
             "SourcePort": "ANY",
             "Direction": "FORWARD",
             "Destination": "10.50.0.0/24",
@@ -162,7 +162,7 @@
             "Source": "172.16.10.0/24",
             "SourcePort": "ANY",
             "Direction": "FORWARD",
-            "Destination": "203.0.113.10/32",
+            "Destination": "10.100.1.10/32",
             "DestinationPort": "9100"
           },
           "RuleOptions": [
@@ -181,7 +181,7 @@
             "Source": "172.16.10.0/24",
             "SourcePort": "ANY",
             "Direction": "FORWARD",
-            "Destination": "203.0.113.11/32",
+            "Destination": "10.100.1.11/32",
             "DestinationPort": "9100"
           },
           "RuleOptions": [

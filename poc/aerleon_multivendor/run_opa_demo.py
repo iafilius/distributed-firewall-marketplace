@@ -47,7 +47,7 @@ def run_demo():
                 "port": 443,
                 "lease_duration_days": 90,
                 "ticket_ref": "SEC-8921",
-                "source_subnet": "203.0.113.0/24",
+                "source_subnet": "10.100.1.0/24",
                 "destination_cidr": "10.200.1.0/24"
             }
         },
@@ -82,7 +82,7 @@ def run_demo():
                 "lease_duration_days": 30,
                 "ticket_ref": "SEC-4412",
                 "source_subnet": "10.100.2.0/24",
-                "destination_cidr": "198.51.200.0/24"
+                "destination_cidr": "10.60.2.0/24"
             }
         },
         {
@@ -104,7 +104,12 @@ def run_demo():
         },
         {
             "id": "DEMO-SCENARIO-05",
-            "title": "Emergency Break-Glass Threat Isolation (Priority-0 Quarantine)",
+            "title": "Emergency Break-Glass Threat Isolation (Authenticated SOC Priority-0 Quarantine)",
+            "auth_context": {
+                "verified": True,
+                "role": "secops-breakglass",
+                "actor": "soc-oncall@enterprise.example",
+            },
             "request": {
                 "request_id": "REQ-05",
                 "consumer_app": "INFECTED_HOST_ISOLATION",
@@ -116,7 +121,30 @@ def run_demo():
                 "lease_duration_days": 1,
                 "is_emergency_quarantine": True,
                 "ticket_ref": "INCIDENT-0099",
-                "source_subnet": "203.0.113.99/32",
+                "source_subnet": "10.100.1.99/32",
+                "destination_cidr": "0.0.0.0/0"
+            }
+        },
+        {
+            "id": "DEMO-SCENARIO-06",
+            "title": "Spoofed Break-Glass Privilege Escalation Attempt (Blocked by Guardrail 6 RBAC)",
+            "request": {
+                "request_id": "REQ-06",
+                "consumer_app": "UNPRIVILEGED_CALLER_APP",
+                "consumer_zone": "ZONE_AWS_PROD",
+                "provider_app": "ALL_TARGET_ZONES",
+                "provider_zone": "ZONE_AWS_PROD",
+                "protocol": "TCP",
+                "port": 443,
+                "lease_duration_days": 1,
+                "is_emergency_quarantine": True,
+                "auth_context": {
+                    "verified": True,
+                    "role": "secops-breakglass",
+                    "actor": "spoofed-client@untrusted.example"
+                },
+                "ticket_ref": "INCIDENT-9999",
+                "source_subnet": "10.100.1.50/32",
                 "destination_cidr": "0.0.0.0/0"
             }
         }
@@ -132,8 +160,8 @@ def run_demo():
         if req.get("lease_duration_days"):
             print(f"  • Lease Duration: {req['lease_duration_days']} days | Ticket: {req.get('ticket_ref', 'None')}")
 
-        # 1. Evaluate with OPA
-        decision = evaluator.evaluate(req)
+        # 1. Evaluate with OPA (trusted server-side auth_context injected separately from raw payload)
+        decision = evaluator.evaluate(req, auth_context=item.get("auth_context"))
 
         if decision["allowed"]:
             status_badge = "✅ APPROVED (Compliant)" if not decision["is_emergency"] else "🚨 EMERGENCY OVERRIDE (Quarantine)"

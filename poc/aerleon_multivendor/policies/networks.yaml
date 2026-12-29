@@ -2,8 +2,8 @@
 networks:
   AP_BILLING_WEB:
     values:
-      - 203.0.113.10/32
-      - 203.0.113.11/32
+      - 10.100.1.10/32
+      - 10.100.1.11/32
     comment: "AWS Production Billing Web Frontend Microservices"
 
   AP_BILLING_DB:
@@ -28,7 +28,7 @@ networks:
 
   SAP_ERP_DB:
     values:
-      - 198.51.200.10/32
+      - 10.60.2.10/32
     comment: "Private Cloud PostgreSQL / HANA Database Cluster"
 
   CORP_AUTH_SERVERS:

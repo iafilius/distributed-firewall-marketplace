@@ -11,7 +11,7 @@ class CiscoExporter:
         self.bundle = bundle
 
     def _cidr_to_cisco(self, cidr_str: str) -> str:
-        """Converts CIDR (e.g. 203.0.113.0/24 or 203.0.113.10/32) to Cisco host or network + wildcard mask."""
+        """Converts CIDR (e.g. 10.100.1.0/24 or 10.100.1.10/32) to Cisco host or network + wildcard mask."""
         if cidr_str.upper() == "ANY" or cidr_str == "0.0.0.0/0":
             return "any"
 

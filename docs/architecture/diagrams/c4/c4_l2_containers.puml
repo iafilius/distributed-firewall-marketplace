@@ -1,0 +1,75 @@
+@startuml c4_l2_containers
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam ArrowColor #334155
+skinparam ArrowFontColor #1E293B
+skinparam ArrowFontSize 10
+skinparam ArrowThickness 1.4
+skinparam packageStyle rectangle
+skinparam packageBorderColor #94A3B8
+skinparam packageBackgroundColor #F8FAFC
+
+title <b>C4 Level 2 — Container Architecture</b>\n5-Tier Decoupled Control, Verification & Multi-Vendor Enforcement Plane
+
+actor "App Developer /\nService Owner" as dev #08427B
+actor "SecOps / NetOps\nOperator" as ops #08427B
+
+package "Universal Distributed Firewall Marketplace [System Boundary]" as sys #F1F5F9 {
+
+  package "Tier 1: Headless Consumption & Instant Policy" as t1 #EFF6FF {
+    rectangle "<b>Developer Portal Plugin & CLI</b>\n[TypeScript / Python CLI]\nSelf-service catalog (SVC-01),\nlease requests (SVC-02), debugger" as portal #1D4ED8;text:FFFFFF;line:1E3A8A
+    rectangle "<b>In-Process OPA Wasm Engine</b>\n[WebAssembly / policy.wasm]\n< 1ms browser & CLI evaluation\nof guardrails.rego (5 hard denies)" as wasm #2563EB;text:FFFFFF;line:1E40AF
+  }
+
+  package "Tier 2: Authoritative SSoT & Routing Intelligence" as t2 #ECFDF5 {
+    rectangle "<b>Lease & Governance Engine</b>\n[Python / Event State Machine]\nTrust Matrix approvals, TTL timers,\nSVC-04 pruning, SVC-05 quarantine" as state #047857;text:FFFFFF;line:065F46
+    rectangle "<b>Nautobot SSoT Resolver</b>\n[Python: ssot_resolver.py]\nResolves WorkloadContext, FabricType,\n4D RAEL labels & VM tags" as ssot #059669;text:FFFFFF;line:065F46
+    rectangle "<b>Two-Tier Topology Router</b>\n[Python: topology_router.py]\nLongest-prefix zone match + BFS\nEast-West & North-South solver" as router #059669;text:FFFFFF;line:065F46
+  }
+
+  package "Tier 3: Digital Twin & Multi-Vendor Compilation" as t3 #FEF3C7 {
+    rectangle "<b>Batfish Digital Twin Verifier</b>\n[Container: Batfish AST]\nOffline reachability, rule shadowing\n& cross-zone leak proof" as batfish #B45309;text:FFFFFF;line:92400E
+    rectangle "<b>Aerleon Compiler & Migration Bridge</b>\n[Python: migration_bridge.py]\nCompiles agnostic YAML + NAT across\n8 target platforms & reverse import" as compiler #D97706;text:FFFFFF;line:92400E
+  }
+
+  package "Tier 4: Enforcement ACL & Closed-Loop Telemetry" as t4 #F3E8FF {
+    rectangle "<b>EnforcementManager & Driver ACL</b>\n[Python: manager.py / base.py]\nDynamic fabric driver selection,\natomic dispatch & quarantine fan-out" as mgr #7C3AED;text:FFFFFF;line:5B21B6
+    rectangle "<b>Pluggable Enforcement Drivers</b>\n[Python: illumio / nsxt / aerleon]\nTranslates intent to RAEL labels,\nNSGroups & perimeter ACL terms" as drivers #6D28D9;text:FFFFFF;line:4C1D95
+    rectangle "<b>Closed-Loop Telemetry Engine</b>\n[Python: telemetry.py / SuzieQ]\nSVC-03 diagnostics, SVC-04 zombie\naudit & ACTIVE_TRAFFIC safety hold" as telem #5B21B6;text:FFFFFF;line:4C1D95
+  }
+
+  package "Tier 5: Publication & Compliance Pipeline" as t5 #E0F2FE {
+    rectangle "<b>Publication & Zero-Leak Engine</b>\n[Python: export_publications.py]\nClean-room sanitization, compliance\nbinders (SVC-06) & mirror export" as pub #0369A1;text:FFFFFF;line:075985
+  }
+}
+
+database "<b>GitOps Event Store</b>\n[Git / NATS JetStream]\nImmutable desired state &\ntime-travel replay ledger" as git #475569;text:FFFFFF;line:334155
+rectangle "<b>Enterprise SIEM & ITSM</b>\n[Splunk / ServiceNow]\nTicket validation & rate-limited\nRFC 5424 forensic drop logs" as siem #475569;text:FFFFFF;line:334155
+rectangle "<b>Multi-Vendor Enforcement Fabric</b>\n[8 Platforms + Host/eBPF]\nIllumio PCE/VEN, NSX-T DFW, AWS SG/NFW,\nAzure NSG/FW, Check Point, Cisco, PAN-OS" as fabric #334155;text:FFFFFF;line:1E293B
+
+' --- Flows ---
+dev --> portal : "Requests lease / tests flow"
+ops --> state : "Triggers quarantine / audits"
+ops --> pub : "Exports sanitized artifacts"
+
+portal --> wasm : "Local < 1ms\nguardrail check"
+portal --> state : "Signed intent YAML"
+state --> git : "Commits PR / event"
+state --> ssot : "Resolves consumer &\nprovider contexts"
+state --> router : "Computes traversed\nEW + NS path"
+router --> batfish : "Validates AST\nreachability & shadows"
+batfish --> compiler : "Approved bundle"
+compiler --> mgr : "Targeted payloads"
+state --> mgr : "dispatch_lease() /\nemergency_quarantine()"
+mgr --> drivers : "IEnforcementDriver\ncontract calls"
+drivers --> fabric : "REST API / Policy API /\nmgmt_cli / CLI push"
+fabric --> telem : "Socket flows, IPFIX,\nactive counters"
+telem --> state : "SAFETY_HOLD / dormant\nprune candidates"
+telem --> portal : "SVC-03 reachability\ndiagnostic report"
+state --> siem : "Change & quarantine\naudit events"
+git --> pub : "SSoT specs & docs"
+@enduml

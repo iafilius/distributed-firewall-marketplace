@@ -1,0 +1,55 @@
+@startuml c4_l1_system_context
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 10
+skinparam ArrowColor #334155
+skinparam ArrowFontColor #1E293B
+skinparam ArrowFontSize 11
+skinparam ArrowThickness 1.5
+skinparam rectangleBorderThickness 1.5
+skinparam actorStyle awesome
+
+title <b>C4 Level 1 — System Context</b>\nUniversal Distributed Firewall Marketplace (Zero-Trust Policy-as-Code)
+
+' --- Personas ---
+actor "Application Developer &\nService Owner" as dev #08427B
+actor "SecOps / SOC\nIncident Responder" as secops #08427B
+actor "NetOps / Platform\nEngineer" as netops #08427B
+actor "Compliance &\nAudit Officer" as auditor #08427B
+
+' --- System in Focus ---
+rectangle "<b>Universal Distributed Firewall Marketplace</b>\n[Software System]\n\nHeadless, policy-driven zero-trust firewall and\nmicrosegmentation automation platform.\nTurns service contracts into verified, auto-derived\nmulti-vendor rules with ephemeral TTL leases." as dfw #1168BD;text:FFFFFF;line:0B4884
+
+' --- External Enterprise Systems ---
+rectangle "<b>Internal Developer Portal & CLI</b>\n[External System]\nBackstage / Port.io / ServiceNow /\ndfwctl CLI shell hosting policy.wasm" as idp #64748B;text:FFFFFF;line:475569
+
+rectangle "<b>Authoritative SSoT & CMDB</b>\n[External System]\nNautobot / NetBox IPAM,\n4D RAEL labels, VM tags & fabrics" as ssot #64748B;text:FFFFFF;line:475569
+
+rectangle "<b>GitOps Ledger & CI/CD Twin</b>\n[External System]\nGit desired-state repo, Batfish AST\npre-flight verifier & OPA builds" as gitops #64748B;text:FFFFFF;line:475569
+
+rectangle "<b>ITSM & Enterprise SIEM</b>\n[External System]\nChange ticket verification, RFC 5424\nrate-limited drop logs & audit archive" as siem #64748B;text:FFFFFF;line:475569
+
+rectangle "<b>Multi-Vendor Enforcement Fabric</b>\n[External Infrastructure]\n8 Compiled Targets (NSX-T, AWS SG/NFW,\nAzure NSG/FW, Check Point, Cisco, PAN-OS)\n+ Illumio Core PCE/VEN & Cilium eBPF" as fabric #475569;text:FFFFFF;line:334155
+
+' --- Interactions ---
+dev --> idp : "Publishes services, requests\nephemeral leases, runs diagnostics"
+idp --> dfw : "Submits Wasm-validated\nsigned lease intent [HTTPS/JSON]"
+secops --> dfw : "Authors OPA Rego guardrails,\ntriggers Priority-0 quarantine"
+netops --> dfw : "Maintains topology graph, drivers,\ndrift & zero-downtime cutovers"
+auditor --> dfw : "Exports tamper-proof compliance\nbinders & drift receipts"
+
+dfw --> ssot : "Resolves workload identity,\n4D RAEL labels & fabric [REST]"
+dfw --> gitops : "Commits desired state, runs\nBatfish AST proof & replay [Git]"
+dfw --> siem : "Validates change tickets,\nemits tagged drop telemetry [Syslog/API]"
+dfw --> fabric : "Dispatches scoped rules, queries\nflow telemetry & enforces quarantine"
+
+legend right
+  |<#08427B>  <color:#FFFFFF>Person / Enterprise Role</color> |
+  |<#1168BD>  <color:#FFFFFF>System in Focus</color> |
+  |<#64748B>  <color:#FFFFFF>External Enterprise System</color> |
+  |<#475569>  <color:#FFFFFF>Enforcement Infrastructure</color> |
+endlegend
+@enduml

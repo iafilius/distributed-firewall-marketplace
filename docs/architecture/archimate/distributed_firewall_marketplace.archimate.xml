@@ -1,0 +1,670 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<model xmlns="http://www.opengroup.org/xsd/archimate/3.0/"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       identifier="id-model-dfw-marketplace">
+  <name xml:lang="en">Universal Distributed Firewall Marketplace - Enterprise Architecture (ArchiMate 3.2)</name>
+  <documentation xml:lang="en">
+    Vendor-neutral Open Group ArchiMate 3.2 Open Exchange Format model for the Universal Distributed
+    Firewall Marketplace. Enriched with five standardized code-to-architecture maintenance properties
+    (repo_path, owner_role, adr_refs, lifecycle_scope, verification_gate) for automated impact analysis
+    and CI drift validation.
+  </documentation>
+
+  <elements>
+    <!-- ==================== MOTIVATION & STRATEGY ==================== -->
+    <element identifier="el-goal-zerotrust" xsi:type="Goal">
+      <name xml:lang="en">Zero-Trust Velocity and Rule Hygiene</name>
+      <documentation xml:lang="en">Reduce firewall provisioning from multi-day ticket queues to under 60 seconds while eliminating orphan rules and Rule Fear.</documentation>
+    </element>
+    <element identifier="el-prin-derived" xsi:type="Principle">
+      <name xml:lang="en">Firewall Rules Are Auto-Derived Data</name>
+      <documentation xml:lang="en">Human operators publish service contracts and guardrails; low-level vendor rules are exclusively compiled, verified, and reconciled by automation.</documentation>
+    </element>
+    <element identifier="el-cap-marketplace" xsi:type="Capability">
+      <name xml:lang="en">Productized Distributed Firewall Marketplace</name>
+      <documentation xml:lang="en">Headless, policy-driven zero-trust microsegmentation and multi-vendor firewall orchestration capability.</documentation>
+    </element>
+
+    <!-- ==================== BUSINESS LAYER ==================== -->
+    <element identifier="el-role-l1-vendor" xsi:type="BusinessRole">
+      <name xml:lang="en">Layer 1 - Vendor Hardware and Platform ProSupport</name>
+      <documentation xml:lang="en">Commercial vendor SLA scope covering firewall appliances, hypervisor kernels, cloud IaaS firewall APIs, and host enforcement agents.</documentation>
+    </element>
+    <element identifier="el-role-l2-platform" xsi:type="BusinessRole">
+      <name xml:lang="en">Layer 2 - Platform Engineering and OSS Maintainer</name>
+      <documentation xml:lang="en">Internal platform engineering, SecOps guardrail owners, and OSS community scope covering OPA policies, TopologyRouter, drivers, and CI twins.</documentation>
+    </element>
+    <element identifier="el-bsvc-portal" xsi:type="BusinessService">
+      <name xml:lang="en">Product A - Developer Portal Marketplace (SVC-01 to SVC-04)</name>
+      <documentation xml:lang="en">Self-service publishing, ephemeral TTL lease requests, path diagnostics, and dormant zombie lease pruning.</documentation>
+    </element>
+    <element identifier="el-bsvc-secops" xsi:type="BusinessService">
+      <name xml:lang="en">Product B - SecOps Policy Guardrails (SVC-05, SVC-06)</name>
+      <documentation xml:lang="en">OPA Rego policy governance, Priority-0 emergency break-glass quarantine, and tamper-proof compliance evidence binders.</documentation>
+    </element>
+    <element identifier="el-bsvc-orch" xsi:type="BusinessService">
+      <name xml:lang="en">Product C - Universal Connectivity Orchestrator (SVC-07, SVC-08)</name>
+      <documentation xml:lang="en">Two-tier routing solver, multi-vendor rule compilation, out-of-band drift reconciliation, and zero-downtime vendor cutover.</documentation>
+    </element>
+
+    <!-- ==================== APPLICATION LAYER ==================== -->
+    <element identifier="el-ac-opa" xsi:type="ApplicationComponent">
+      <name xml:lang="en">OpaGuardrailEvaluator</name>
+      <documentation xml:lang="en">Evaluates self-service access requests against OPA Rego guardrails and compiles policy.wasm for sub-millisecond in-browser and CLI execution.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/opa_evaluator.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">SecOps Policy Engineering (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Day-1 Request Gate and Break-Glass Override</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_opa_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-ac-ssot" xsi:type="ApplicationComponent">
+      <name xml:lang="en">NautobotSSoTResolver</name>
+      <documentation xml:lang="en">Resolves application IDs and environments into authoritative WorkloadContext objects, FabricType classifications, 4D RAEL labels, and VM tags.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/ssot_resolver.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">NetOps SSoT Platform Team (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-003</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Day-1 Resolution and Day-2 Dynamic Scaling</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-ac-router" xsi:type="ApplicationComponent">
+      <name xml:lang="en">TopologyRouter (Two-Tier Path Solver)</name>
+      <documentation xml:lang="en">Performs longest-prefix security zone resolution and BFS path computation across intra-zone East-West and inter-zone North-South enforcement points.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/topology_router.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">NetOps Routing Platform Team (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-003</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Day-1 Path Planning and Targeted Filtering</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-ac-bridge" xsi:type="ApplicationComponent">
+      <name xml:lang="en">MigrationBridge and 8-Target Exporters</name>
+      <documentation xml:lang="en">Ingests platform-agnostic YAML policies, runs Two-Tier path filtering, synthesizes configurations for 8 firewall targets plus NAT, and executes reverse Check Point to NSX-T migration.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/migration_bridge.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Platform Automation Engineering (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Day-1 Compilation and SVC-08 Vendor Cutover</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-ac-mgr" xsi:type="ApplicationComponent">
+      <name xml:lang="en">EnforcementManager</name>
+      <documentation xml:lang="en">Dynamically selects enforcement drivers based on consumer and provider hosting fabrics, dispatches leases atomically, revokes expired rules, and coordinates emergency quarantine.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/manager.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Platform Control Plane Team (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Day-1 Dispatch and Day-2 Revocation / Quarantine</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-ai-driver" xsi:type="ApplicationInterface">
+      <name xml:lang="en">IEnforcementDriver Anti-Corruption Contract</name>
+      <documentation xml:lang="en">Uniform abstract driver contract isolating marketplace domain models from vendor-specific APIs across provision, revoke, telemetry, and quarantine verbs.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/base.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Principal Architecture / Platform Core (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Full Lease and Quarantine Lifecycle Contract</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-ac-illumio" xsi:type="ApplicationComponent">
+      <name xml:lang="en">IllumioDriver (4D RAEL Bare-Metal)</name>
+      <documentation xml:lang="en">Compiles marketplace leases into 4D RAEL Scoped RuleSets and Priority-0 quarantine labels for Illumio Core PCE/VEN bare-metal workloads.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/illumio.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Host Microsegmentation Squad (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Bare-Metal Provision, Telemetry and Quarantine</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-ac-nsxt" xsi:type="ApplicationComponent">
+      <name xml:lang="en">NsxtDfwDriver (Dynamic NSGroup)</name>
+      <documentation xml:lang="en">Translates declarative intent into tag-based NSGroups and scoped NSX-T Distributed Firewall SecurityPolicies targeting ESXi hypervisor vsip filters.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/nsxt.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Private Cloud SDN Squad (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">ESXi VM Provision, Telemetry and Quarantine</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-ac-aerleon" xsi:type="ApplicationComponent">
+      <name xml:lang="en">AerleonPerimeterDriver</name>
+      <documentation xml:lang="en">Wraps Aerleon multi-vendor compilation for cross-boundary perimeter gateways and cloud VPC edge enforcement targets.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/aerleon.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Perimeter and Cloud NetOps Squad (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004, ADR-005</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Perimeter Gateway and Cloud VPC Enforcement</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-ac-telemetry" xsi:type="ApplicationComponent">
+      <name xml:lang="en">TelemetryEngine (SVC-03 and SVC-04)</name>
+      <documentation xml:lang="en">Executes self-service reachability diagnostics, audits 30-day dormant zombie leases, and enforces the active-traffic SAFETY_HOLD circuit breaker.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/telemetry.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Observability and SRE Platform Team (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-006</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Day-2 Diagnostics, Drift and Zombie Pruning</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-ac-pub" xsi:type="ApplicationComponent">
+      <name xml:lang="en">Multi-Target Publication Exporter</name>
+      <documentation xml:lang="en">Sanitizes SSoT architecture documentation and code into clean-room public mirrors and compliance packages with fail-closed zero-leak checks.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">openspec/specs/publication-engine/spec.md</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Architecture Governance and Release Team (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-007</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Release Hygiene and Public Airlock Export</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 scripts/export_publications.py --dry-run</value></property>
+      </properties>
+    </element>
+
+    <!-- ==================== DATA OBJECTS ==================== -->
+    <element identifier="el-do-rego" xsi:type="DataObject">
+      <name xml:lang="en">Enterprise Guardrails Policy (guardrails.rego)</name>
+      <documentation xml:lang="en">Declarative OPA Rego policy defining five hard security invariants (environment isolation, cleartext ban, blast radius, sandbox TTL, ticket ref) and emergency override.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/policies/guardrails.rego</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">SecOps Governance Board (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Policy Authoring and Wasm Compilation Input</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_opa_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-do-topology" xsi:type="DataObject">
+      <name xml:lang="en">Multi-Cloud Routing Topology Graph</name>
+      <documentation xml:lang="en">Authoritative JSON graph modeling six security zones, eight enforcement points across East-West and North-South tiers, and five bidirectional transit adjacencies.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/data/routing_topology.json</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">NetOps Routing Architecture Team (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-003</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Topology Graph Input for Path Solver</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-do-bundle" xsi:type="DataObject">
+      <name xml:lang="en">Agnostic FirewallPolicyBundle and YAML Policies</name>
+      <documentation xml:lang="en">Vendor-neutral policy data model (NetworkObject, ServiceObject, PolicyRule, NatRule) hydrated from GitOps YAML policy definitions.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/models.py; poc/aerleon_multivendor/policies/policies.yaml</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Platform Automation Engineering (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Desired-State Policy Representation</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-do-lease" xsi:type="DataObject">
+      <name xml:lang="en">ServiceSubscriptionLease and Telemetry Records</name>
+      <documentation xml:lang="en">Ephemeral TTL lease, WorkloadContext, DynamicPayload, ProvisionResult, FlowTelemetryResult, and QuarantineResult domain contracts.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/base.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Platform Control Plane Team (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004, ADR-006</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Runtime Lease, Diagnostic and Audit Payload</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
+      </properties>
+    </element>
+
+    <!-- ==================== TECHNOLOGY LAYER ==================== -->
+    <element identifier="el-ts-opa-wasm" xsi:type="SystemSoftware">
+      <name xml:lang="en">OPA WebAssembly Runtime (policy.wasm)</name>
+      <documentation xml:lang="en">Sub-millisecond in-process Wasm execution host embedded inside developer portals, CLI tools, and CI runners.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/opa_evaluator.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">SecOps Policy Engineering (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-002</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Client-Side and CI Policy Execution</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_opa_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-tn-gitops" xsi:type="Node">
+      <name xml:lang="en">GitOps Ledger and CI Pipeline Runner</name>
+      <documentation xml:lang="en">Immutable desired-state repository, time-travel event replay store, and automated CI validation pipeline.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">openspec/specs/configuration-management/spec.md</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Platform Engineering and Release Ops (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-001, ADR-005</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Declarative GitOps Audit and Rollback Spine</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-ts-batfish" xsi:type="SystemSoftware">
+      <name xml:lang="en">Batfish Digital Twin AST Verifier</name>
+      <documentation xml:lang="en">Offline in-memory network AST simulator verifying reachability, rule shadowing, and inter-zone isolation prior to device commit.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">openspec/specs/verification-testing/spec.md</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">NetOps Verification Squad (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Pre-Flight Change Verification Gate</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">openspec/specs/verification-testing/spec.md</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-ts-nautobot" xsi:type="SystemSoftware">
+      <name xml:lang="en">Nautobot Authoritative SSoT Platform</name>
+      <documentation xml:lang="en">Authoritative IPAM, subnet, VLAN, 4D RAEL label, and workload fabric inventory feeding dynamic rule synthesis.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/ssot_resolver.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">NetOps SSoT Team (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-003</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Authoritative Inventory and Metadata Resolution</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-ts-siem" xsi:type="SystemSoftware">
+      <name xml:lang="en">Telemetry, SuzieQ and SIEM Lake</name>
+      <documentation xml:lang="en">Stateful flow log ingestion, drift detection, rate-limited RFC 5424 drop alarming, and regulatory compliance evidence archive.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">openspec/specs/visibility-telemetry/spec.md</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">SecOps SIEM and Observability Team (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-006</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Day-2 Visibility, Safety Hold and Audit Trail</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
+      </properties>
+    </element>
+
+    <!-- ==================== 8 ENFORCEMENT TARGETS + ILLUMIO HOST ==================== -->
+    <element identifier="el-tn-nsxt" xsi:type="Node">
+      <name xml:lang="en">Target 1 - VMware NSX-T DFW (East-West)</name>
+      <documentation xml:lang="en">Private cloud hypervisor VMkernel vsip distributed firewall enforcing tag-based dynamic NSGroups.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/nsxt.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Vendor ProSupport (Layer 1) / SDN Ops (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004, ADR-005</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Private Cloud ESXi East-West Enforcement</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-tn-awssg" xsi:type="Node">
+      <name xml:lang="en">Target 2 - AWS Security Groups (East-West)</name>
+      <documentation xml:lang="en">Cloud-native VPC EC2/EKS stateful security group enforcement compiled from agnostic YAML bundles.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/migration_bridge.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Cloud Provider SLA (Layer 1) / Cloud NetOps (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">AWS VPC Intra-Zone East-West Enforcement</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-tn-aznsg" xsi:type="Node">
+      <name xml:lang="en">Target 3 - Azure NSG (East-West)</name>
+      <documentation xml:lang="en">Azure West Europe subnet and NIC ARM SecurityRules enforcing East-West microsegmentation.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/migration_bridge.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Cloud Provider SLA (Layer 1) / Cloud NetOps (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Azure VNet Intra-Zone East-West Enforcement</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-ts-illumio" xsi:type="SystemSoftware">
+      <name xml:lang="en">Illumio Core PCE and VEN (Bare-Metal EW)</name>
+      <documentation xml:lang="en">Host-based OS packet filter orchestration (WFP / nftables) using 4D RAEL labels for physical bare-metal clusters.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/illumio.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Vendor ProSupport (Layer 1) / Host SecOps (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Bare-Metal East-West and Priority-0 Quarantine</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-tn-awsnfw" xsi:type="Node">
+      <name xml:lang="en">Target 4 - AWS Network Firewall (North-South)</name>
+      <documentation xml:lang="en">AWS inspection VPC stateful rule group enforcing cross-cloud North-South transit traffic.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/migration_bridge.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Cloud Provider SLA (Layer 1) / Cloud NetOps (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">AWS Transit North-South Enforcement</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-tn-azfw" xsi:type="Node">
+      <name xml:lang="en">Target 5 - Azure Firewall (North-South)</name>
+      <documentation xml:lang="en">Azure Hub VNet RuleCollectionGroup gateway inspecting North-South inter-zone transit.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/migration_bridge.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Cloud Provider SLA (Layer 1) / Cloud NetOps (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Azure Hub North-South Enforcement</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-tn-cp" xsi:type="Node">
+      <name xml:lang="en">Target 6 - Check Point R81 (Perimeter NS)</name>
+      <documentation xml:lang="en">Transit core perimeter security gateway programmed via mgmt_cli scripts and perimeter NAT policies.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/aerleon.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Vendor ProSupport (Layer 1) / Perimeter NetOps (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004, ADR-005</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">DMZ Perimeter Enforcement and Reverse Migration</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-tn-cisco" xsi:type="Node">
+      <name xml:lang="en">Target 7 - Cisco IOS-XE Backbone (WAN NS)</name>
+      <documentation xml:lang="en">Corporate backbone WAN edge router enforcing compiled Extended ACL syntax.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/migration_bridge.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Vendor ProSupport (Layer 1) / WAN NetOps (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Transit WAN Backbone Enforcement</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-tn-panos" xsi:type="Node">
+      <name xml:lang="en">Target 8 - Palo Alto PAN-OS NGFW (DC NS)</name>
+      <documentation xml:lang="en">Remote data center perimeter NGFW configured via generated PAN-OS set CLI policies.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/migration_bridge.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Vendor ProSupport (Layer 1) / DC NetOps (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Legacy DC Perimeter Enforcement</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
+      </properties>
+    </element>
+
+    <!-- ==================== IMPLEMENTATION & MIGRATION LAYER ==================== -->
+    <element identifier="el-plat-g0" xsi:type="Plateau">
+      <name xml:lang="en">Gate 0 - ARB Approval and Support Sign-Off</name>
+      <documentation xml:lang="en">Architecture Review Board approval of Tier L Blueprint, ADRs 001-007, STRIDE threat model, and Two-Layer Support Boundary.</documentation>
+    </element>
+    <element identifier="el-plat-g1" xsi:type="Plateau">
+      <name xml:lang="en">Gate 1 - Lab and PoC Verification Demo</name>
+      <documentation xml:lang="en">Verified demonstration of OPA Wasm guardrails, Two-Tier routing solver, 8-target compilation, and 3-driver ACL dispatch.</documentation>
+    </element>
+    <element identifier="el-plat-g2" xsi:type="Plateau">
+      <name xml:lang="en">Gate 2 - Non-Prod Pilot Go or No-Go</name>
+      <documentation xml:lang="en">Non-production rollout transitioning TEST_MODE to ENFORCED_MODE with Batfish AST pre-flight proof and active-traffic SAFETY_HOLD.</documentation>
+    </element>
+    <element identifier="el-plat-g3" xsi:type="Plateau">
+      <name xml:lang="en">Gate 3 - Production Wave and Legacy Sunset</name>
+      <documentation xml:lang="en">Multi-zone production wave adoption, automated 30-day zombie lease pruning, Priority-0 SOC quarantine, and retirement of manual IP ticket queues.</documentation>
+    </element>
+
+    <element identifier="el-wp-1" xsi:type="WorkPackage">
+      <name xml:lang="en">WP-1 - Guardrails, SSoT and Topology Foundation</name>
+      <documentation xml:lang="en">Deliver OPA Rego guardrails, policy.wasm build, Nautobot SSoT metadata schema, and Two-Tier TopologyRouter.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/opa_evaluator.py; poc/aerleon_multivendor/src/topology_router.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">SecOps and NetOps Foundation Squad (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-001, ADR-002, ADR-003</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Gate 0 to Gate 1 Delivery</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_opa_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-wp-2" xsi:type="WorkPackage">
+      <name xml:lang="en">WP-2 - 8-Target Compiler and Batfish Twin</name>
+      <documentation xml:lang="en">Operationalize Aerleon multi-vendor exporters, NAT generation, reverse vendor import, and Batfish AST pre-flight CI gate.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/migration_bridge.py; openspec/specs/verification-testing/spec.md</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Platform Automation Squad (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-005</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Gate 1 to Gate 2 Delivery</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-wp-3" xsi:type="WorkPackage">
+      <name xml:lang="en">WP-3 - Pluggable Driver ACL Pilot</name>
+      <documentation xml:lang="en">Deploy EnforcementManager and IEnforcementDriver plugins (Illumio, NSX-T, Aerleon) in TEST_MODE graduating to ENFORCED_MODE.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/manager.py; poc/aerleon_multivendor/src/drivers/base.py</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">Enforcement Driver Squad (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-004</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Gate 2 Pilot Delivery</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 poc/aerleon_multivendor/run_drivers_demo.py</value></property>
+      </properties>
+    </element>
+
+    <element identifier="el-wp-4" xsi:type="WorkPackage">
+      <name xml:lang="en">WP-4 - Day-2 Telemetry, Quarantine and Publication</name>
+      <documentation xml:lang="en">Enable 30-day zombie lease pruning with SAFETY_HOLD, Priority-0 SOC quarantine, compliance binders, and zero-leak clean-room publication.</documentation>
+      <properties>
+        <property propertyDefinitionRef="prop-repo-path"><value xml:lang="en">poc/aerleon_multivendor/src/drivers/telemetry.py; openspec/specs/publication-engine/spec.md</value></property>
+        <property propertyDefinitionRef="prop-owner-role"><value xml:lang="en">SRE, SecOps and Governance Squad (Layer 2)</value></property>
+        <property propertyDefinitionRef="prop-adr-refs"><value xml:lang="en">ADR-006, ADR-007</value></property>
+        <property propertyDefinitionRef="prop-lifecycle-scope"><value xml:lang="en">Gate 3 Production Rollout</value></property>
+        <property propertyDefinitionRef="prop-verification-gate"><value xml:lang="en">python3 scripts/export_publications.py --dry-run</value></property>
+      </properties>
+    </element>
+  </elements>
+
+  <relationships>
+    <!-- Strategy & Business -->
+    <relationship identifier="rel-01" xsi:type="Realization" source="el-cap-marketplace" target="el-goal-zerotrust"/>
+    <relationship identifier="rel-02" xsi:type="Influence" source="el-prin-derived" target="el-cap-marketplace"/>
+    <relationship identifier="rel-03" xsi:type="Realization" source="el-bsvc-portal" target="el-cap-marketplace"/>
+    <relationship identifier="rel-04" xsi:type="Realization" source="el-bsvc-secops" target="el-cap-marketplace"/>
+    <relationship identifier="rel-05" xsi:type="Realization" source="el-bsvc-orch" target="el-cap-marketplace"/>
+    <relationship identifier="rel-06" xsi:type="Serving" source="el-role-l1-vendor" target="el-role-l2-platform"/>
+    <relationship identifier="rel-07" xsi:type="Assignment" source="el-role-l2-platform" target="el-bsvc-portal"/>
+    <relationship identifier="rel-08" xsi:type="Assignment" source="el-role-l2-platform" target="el-bsvc-secops"/>
+    <relationship identifier="rel-09" xsi:type="Assignment" source="el-role-l2-platform" target="el-bsvc-orch"/>
+
+    <!-- Application Layer -->
+    <relationship identifier="rel-10" xsi:type="Access" source="el-ac-opa" target="el-do-rego"/>
+    <relationship identifier="rel-11" xsi:type="Access" source="el-ac-router" target="el-do-topology"/>
+    <relationship identifier="rel-12" xsi:type="Access" source="el-ac-bridge" target="el-do-bundle"/>
+    <relationship identifier="rel-13" xsi:type="Serving" source="el-ac-router" target="el-ac-bridge"/>
+    <relationship identifier="rel-14" xsi:type="Serving" source="el-ac-ssot" target="el-ac-mgr"/>
+    <relationship identifier="rel-15" xsi:type="Serving" source="el-ac-opa" target="el-ac-mgr"/>
+    <relationship identifier="rel-16" xsi:type="Access" source="el-ac-mgr" target="el-do-lease"/>
+    <relationship identifier="rel-17" xsi:type="Serving" source="el-ai-driver" target="el-ac-mgr"/>
+    <relationship identifier="rel-18" xsi:type="Realization" source="el-ac-illumio" target="el-ai-driver"/>
+    <relationship identifier="rel-19" xsi:type="Realization" source="el-ac-nsxt" target="el-ai-driver"/>
+    <relationship identifier="rel-20" xsi:type="Realization" source="el-ac-aerleon" target="el-ai-driver"/>
+    <relationship identifier="rel-21" xsi:type="Flow" source="el-ac-mgr" target="el-ac-telemetry"/>
+    <relationship identifier="rel-22" xsi:type="Access" source="el-ac-telemetry" target="el-do-lease"/>
+    <relationship identifier="rel-23" xsi:type="Serving" source="el-ac-pub" target="el-bsvc-secops"/>
+
+    <!-- Technology Layer -->
+    <relationship identifier="rel-24" xsi:type="Flow" source="el-ts-opa-wasm" target="el-tn-gitops"/>
+    <relationship identifier="rel-25" xsi:type="Serving" source="el-ts-nautobot" target="el-tn-gitops"/>
+    <relationship identifier="rel-26" xsi:type="Triggering" source="el-tn-gitops" target="el-ts-batfish"/>
+    <relationship identifier="rel-27" xsi:type="Serving" source="el-ts-batfish" target="el-tn-nsxt"/>
+    <relationship identifier="rel-28" xsi:type="Serving" source="el-ts-batfish" target="el-tn-awssg"/>
+    <relationship identifier="rel-29" xsi:type="Serving" source="el-ts-batfish" target="el-tn-aznsg"/>
+    <relationship identifier="rel-30" xsi:type="Serving" source="el-ts-batfish" target="el-ts-illumio"/>
+    <relationship identifier="rel-31" xsi:type="Serving" source="el-ts-batfish" target="el-tn-awsnfw"/>
+    <relationship identifier="rel-32" xsi:type="Serving" source="el-ts-batfish" target="el-tn-azfw"/>
+    <relationship identifier="rel-33" xsi:type="Serving" source="el-ts-batfish" target="el-tn-cp"/>
+    <relationship identifier="rel-34" xsi:type="Serving" source="el-ts-batfish" target="el-tn-cisco"/>
+    <relationship identifier="rel-35" xsi:type="Serving" source="el-ts-batfish" target="el-tn-panos"/>
+    <relationship identifier="rel-36" xsi:type="Flow" source="el-ts-illumio" target="el-ts-siem"/>
+    <relationship identifier="rel-37" xsi:type="Flow" source="el-tn-cp" target="el-ts-siem"/>
+
+    <!-- Implementation & Migration -->
+    <relationship identifier="rel-38" xsi:type="Triggering" source="el-plat-g0" target="el-plat-g1"/>
+    <relationship identifier="rel-39" xsi:type="Triggering" source="el-plat-g1" target="el-plat-g2"/>
+    <relationship identifier="rel-40" xsi:type="Triggering" source="el-plat-g2" target="el-plat-g3"/>
+    <relationship identifier="rel-41" xsi:type="Triggering" source="el-wp-1" target="el-wp-2"/>
+    <relationship identifier="rel-42" xsi:type="Triggering" source="el-wp-2" target="el-wp-3"/>
+    <relationship identifier="rel-43" xsi:type="Triggering" source="el-wp-3" target="el-wp-4"/>
+    <relationship identifier="rel-44" xsi:type="Realization" source="el-wp-1" target="el-plat-g1"/>
+    <relationship identifier="rel-45" xsi:type="Realization" source="el-wp-2" target="el-plat-g2"/>
+    <relationship identifier="rel-46" xsi:type="Realization" source="el-wp-3" target="el-plat-g2"/>
+    <relationship identifier="rel-47" xsi:type="Realization" source="el-wp-4" target="el-plat-g3"/>
+  </relationships>
+
+  <propertyDefinitions>
+    <propertyDefinition identifier="prop-repo-path" type="string">
+      <name xml:lang="en">repo_path</name>
+    </propertyDefinition>
+    <propertyDefinition identifier="prop-owner-role" type="string">
+      <name xml:lang="en">owner_role</name>
+    </propertyDefinition>
+    <propertyDefinition identifier="prop-adr-refs" type="string">
+      <name xml:lang="en">adr_refs</name>
+    </propertyDefinition>
+    <propertyDefinition identifier="prop-lifecycle-scope" type="string">
+      <name xml:lang="en">lifecycle_scope</name>
+    </propertyDefinition>
+    <propertyDefinition identifier="prop-verification-gate" type="string">
+      <name xml:lang="en">verification_gate</name>
+    </propertyDefinition>
+  </propertyDefinitions>
+
+  <views>
+    <diagrams>
+      <!-- ==================== VIEW 1: STRATEGY & OPERATING MODEL ==================== -->
+      <view identifier="view-strategy-operating" xsi:type="Diagram">
+        <name xml:lang="en">View 1 - Strategy, Product Portfolio and Two-Layer Support Boundary</name>
+        <node identifier="v1-n-goal" xsi:type="Element" elementRef="el-goal-zerotrust" x="30" y="30" w="220" h="80"/>
+        <node identifier="v1-n-prin" xsi:type="Element" elementRef="el-prin-derived" x="280" y="30" w="220" h="80"/>
+        <node identifier="v1-n-cap" xsi:type="Element" elementRef="el-cap-marketplace" x="530" y="30" w="220" h="80"/>
+
+        <node identifier="v1-n-portal" xsi:type="Element" elementRef="el-bsvc-portal" x="30" y="150" w="220" h="90"/>
+        <node identifier="v1-n-secops" xsi:type="Element" elementRef="el-bsvc-secops" x="280" y="150" w="220" h="90"/>
+        <node identifier="v1-n-orch" xsi:type="Element" elementRef="el-bsvc-orch" x="530" y="150" w="220" h="90"/>
+
+        <node identifier="v1-n-l1" xsi:type="Element" elementRef="el-role-l1-vendor" x="80" y="280" w="280" h="90"/>
+        <node identifier="v1-n-l2" xsi:type="Element" elementRef="el-role-l2-platform" x="420" y="280" w="280" h="90"/>
+
+        <connection identifier="v1-c-01" xsi:type="Relationship" relationshipRef="rel-01" source="v1-n-cap" target="v1-n-goal"/>
+        <connection identifier="v1-c-02" xsi:type="Relationship" relationshipRef="rel-02" source="v1-n-prin" target="v1-n-cap"/>
+        <connection identifier="v1-c-03" xsi:type="Relationship" relationshipRef="rel-03" source="v1-n-portal" target="v1-n-cap"/>
+        <connection identifier="v1-c-04" xsi:type="Relationship" relationshipRef="rel-04" source="v1-n-secops" target="v1-n-cap"/>
+        <connection identifier="v1-c-05" xsi:type="Relationship" relationshipRef="rel-05" source="v1-n-orch" target="v1-n-cap"/>
+        <connection identifier="v1-c-06" xsi:type="Relationship" relationshipRef="rel-06" source="v1-n-l1" target="v1-n-l2"/>
+        <connection identifier="v1-c-07" xsi:type="Relationship" relationshipRef="rel-07" source="v1-n-l2" target="v1-n-portal"/>
+        <connection identifier="v1-c-08" xsi:type="Relationship" relationshipRef="rel-08" source="v1-n-l2" target="v1-n-secops"/>
+        <connection identifier="v1-c-09" xsi:type="Relationship" relationshipRef="rel-09" source="v1-n-l2" target="v1-n-orch"/>
+      </view>
+
+      <!-- ==================== VIEW 2: APPLICATION LANDSCAPE & DDD ==================== -->
+      <view identifier="view-application-ddd" xsi:type="Diagram">
+        <name xml:lang="en">View 2 - Application Landscape, Data Objects and IEnforcementDriver ACL</name>
+        <node identifier="v2-n-opa" xsi:type="Element" elementRef="el-ac-opa" x="30" y="30" w="190" h="75"/>
+        <node identifier="v2-n-ssot" xsi:type="Element" elementRef="el-ac-ssot" x="250" y="30" w="190" h="75"/>
+        <node identifier="v2-n-router" xsi:type="Element" elementRef="el-ac-router" x="470" y="30" w="190" h="75"/>
+        <node identifier="v2-n-bridge" xsi:type="Element" elementRef="el-ac-bridge" x="690" y="30" w="190" h="75"/>
+
+        <node identifier="v2-n-mgr" xsi:type="Element" elementRef="el-ac-mgr" x="30" y="145" w="190" h="75"/>
+        <node identifier="v2-n-iface" xsi:type="Element" elementRef="el-ai-driver" x="250" y="145" w="190" h="75"/>
+        <node identifier="v2-n-telem" xsi:type="Element" elementRef="el-ac-telemetry" x="470" y="145" w="190" h="75"/>
+        <node identifier="v2-n-pub" xsi:type="Element" elementRef="el-ac-pub" x="690" y="145" w="190" h="75"/>
+
+        <node identifier="v2-n-illumio" xsi:type="Element" elementRef="el-ac-illumio" x="80" y="260" w="220" h="75"/>
+        <node identifier="v2-n-nsxt" xsi:type="Element" elementRef="el-ac-nsxt" x="340" y="260" w="220" h="75"/>
+        <node identifier="v2-n-aerleon" xsi:type="Element" elementRef="el-ac-aerleon" x="600" y="260" w="220" h="75"/>
+
+        <node identifier="v2-n-dorego" xsi:type="Element" elementRef="el-do-rego" x="30" y="375" w="190" h="75"/>
+        <node identifier="v2-n-dotopo" xsi:type="Element" elementRef="el-do-topology" x="250" y="375" w="190" h="75"/>
+        <node identifier="v2-n-dobundle" xsi:type="Element" elementRef="el-do-bundle" x="470" y="375" w="190" h="75"/>
+        <node identifier="v2-n-dolease" xsi:type="Element" elementRef="el-do-lease" x="690" y="375" w="190" h="75"/>
+
+        <connection identifier="v2-c-01" xsi:type="Relationship" relationshipRef="rel-10" source="v2-n-opa" target="v2-n-dorego"/>
+        <connection identifier="v2-c-02" xsi:type="Relationship" relationshipRef="rel-11" source="v2-n-router" target="v2-n-dotopo"/>
+        <connection identifier="v2-c-03" xsi:type="Relationship" relationshipRef="rel-12" source="v2-n-bridge" target="v2-n-dobundle"/>
+        <connection identifier="v2-c-04" xsi:type="Relationship" relationshipRef="rel-13" source="v2-n-router" target="v2-n-bridge"/>
+        <connection identifier="v2-c-05" xsi:type="Relationship" relationshipRef="rel-14" source="v2-n-ssot" target="v2-n-mgr"/>
+        <connection identifier="v2-c-06" xsi:type="Relationship" relationshipRef="rel-15" source="v2-n-opa" target="v2-n-mgr"/>
+        <connection identifier="v2-c-07" xsi:type="Relationship" relationshipRef="rel-16" source="v2-n-mgr" target="v2-n-dolease"/>
+        <connection identifier="v2-c-08" xsi:type="Relationship" relationshipRef="rel-17" source="v2-n-iface" target="v2-n-mgr"/>
+        <connection identifier="v2-c-09" xsi:type="Relationship" relationshipRef="rel-18" source="v2-n-illumio" target="v2-n-iface"/>
+        <connection identifier="v2-c-10" xsi:type="Relationship" relationshipRef="rel-19" source="v2-n-nsxt" target="v2-n-iface"/>
+        <connection identifier="v2-c-11" xsi:type="Relationship" relationshipRef="rel-20" source="v2-n-aerleon" target="v2-n-iface"/>
+        <connection identifier="v2-c-12" xsi:type="Relationship" relationshipRef="rel-21" source="v2-n-mgr" target="v2-n-telem"/>
+        <connection identifier="v2-c-13" xsi:type="Relationship" relationshipRef="rel-22" source="v2-n-telem" target="v2-n-dolease"/>
+      </view>
+
+      <!-- ==================== VIEW 3: TECHNOLOGY & 8 ENFORCEMENT TARGETS ==================== -->
+      <view identifier="view-technology-enforcement" xsi:type="Diagram">
+        <name xml:lang="en">View 3 - Technology Stack and 8 Multi-Vendor Enforcement Targets</name>
+        <node identifier="v3-n-wasm" xsi:type="Element" elementRef="el-ts-opa-wasm" x="30" y="30" w="160" h="75"/>
+        <node identifier="v3-n-gitops" xsi:type="Element" elementRef="el-tn-gitops" x="215" y="30" w="160" h="75"/>
+        <node identifier="v3-n-batfish" xsi:type="Element" elementRef="el-ts-batfish" x="400" y="30" w="160" h="75"/>
+        <node identifier="v3-n-nautobot" xsi:type="Element" elementRef="el-ts-nautobot" x="585" y="30" w="160" h="75"/>
+        <node identifier="v3-n-siem" xsi:type="Element" elementRef="el-ts-siem" x="770" y="30" w="160" h="75"/>
+
+        <node identifier="v3-n-nsxt" xsi:type="Element" elementRef="el-tn-nsxt" x="30" y="150" w="200" h="75"/>
+        <node identifier="v3-n-awssg" xsi:type="Element" elementRef="el-tn-awssg" x="260" y="150" w="200" h="75"/>
+        <node identifier="v3-n-aznsg" xsi:type="Element" elementRef="el-tn-aznsg" x="490" y="150" w="200" h="75"/>
+        <node identifier="v3-n-illumio" xsi:type="Element" elementRef="el-ts-illumio" x="720" y="150" w="200" h="75"/>
+
+        <node identifier="v3-n-awsnfw" xsi:type="Element" elementRef="el-tn-awsnfw" x="30" y="270" w="160" h="75"/>
+        <node identifier="v3-n-azfw" xsi:type="Element" elementRef="el-tn-azfw" x="215" y="270" w="160" h="75"/>
+        <node identifier="v3-n-cp" xsi:type="Element" elementRef="el-tn-cp" x="400" y="270" w="160" h="75"/>
+        <node identifier="v3-n-cisco" xsi:type="Element" elementRef="el-tn-cisco" x="585" y="270" w="160" h="75"/>
+        <node identifier="v3-n-panos" xsi:type="Element" elementRef="el-tn-panos" x="770" y="270" w="160" h="75"/>
+
+        <connection identifier="v3-c-01" xsi:type="Relationship" relationshipRef="rel-24" source="v3-n-wasm" target="v3-n-gitops"/>
+        <connection identifier="v3-c-02" xsi:type="Relationship" relationshipRef="rel-25" source="v3-n-nautobot" target="v3-n-gitops"/>
+        <connection identifier="v3-c-03" xsi:type="Relationship" relationshipRef="rel-26" source="v3-n-gitops" target="v3-n-batfish"/>
+        <connection identifier="v3-c-04" xsi:type="Relationship" relationshipRef="rel-27" source="v3-n-batfish" target="v3-n-nsxt"/>
+        <connection identifier="v3-c-05" xsi:type="Relationship" relationshipRef="rel-28" source="v3-n-batfish" target="v3-n-awssg"/>
+        <connection identifier="v3-c-06" xsi:type="Relationship" relationshipRef="rel-29" source="v3-n-batfish" target="v3-n-aznsg"/>
+        <connection identifier="v3-c-07" xsi:type="Relationship" relationshipRef="rel-30" source="v3-n-batfish" target="v3-n-illumio"/>
+        <connection identifier="v3-c-08" xsi:type="Relationship" relationshipRef="rel-31" source="v3-n-batfish" target="v3-n-awsnfw"/>
+        <connection identifier="v3-c-09" xsi:type="Relationship" relationshipRef="rel-32" source="v3-n-batfish" target="v3-n-azfw"/>
+        <connection identifier="v3-c-10" xsi:type="Relationship" relationshipRef="rel-33" source="v3-n-batfish" target="v3-n-cp"/>
+        <connection identifier="v3-c-11" xsi:type="Relationship" relationshipRef="rel-34" source="v3-n-batfish" target="v3-n-cisco"/>
+        <connection identifier="v3-c-12" xsi:type="Relationship" relationshipRef="rel-35" source="v3-n-batfish" target="v3-n-panos"/>
+        <connection identifier="v3-c-13" xsi:type="Relationship" relationshipRef="rel-36" source="v3-n-illumio" target="v3-n-siem"/>
+        <connection identifier="v3-c-14" xsi:type="Relationship" relationshipRef="rel-37" source="v3-n-cp" target="v3-n-siem"/>
+      </view>
+
+      <!-- ==================== VIEW 4: IMPLEMENTATION & 4-GATE ROADMAP ==================== -->
+      <view identifier="view-migration-gates" xsi:type="Diagram">
+        <name xml:lang="en">View 4 - Implementation WorkPackages and 4-Gate Adoption Roadmap</name>
+        <node identifier="v4-n-g0" xsi:type="Element" elementRef="el-plat-g0" x="30" y="30" w="200" h="85"/>
+        <node identifier="v4-n-g1" xsi:type="Element" elementRef="el-plat-g1" x="260" y="30" w="200" h="85"/>
+        <node identifier="v4-n-g2" xsi:type="Element" elementRef="el-plat-g2" x="490" y="30" w="200" h="85"/>
+        <node identifier="v4-n-g3" xsi:type="Element" elementRef="el-plat-g3" x="720" y="30" w="200" h="85"/>
+
+        <node identifier="v4-n-wp1" xsi:type="Element" elementRef="el-wp-1" x="30" y="165" w="200" h="85"/>
+        <node identifier="v4-n-wp2" xsi:type="Element" elementRef="el-wp-2" x="260" y="165" w="200" h="85"/>
+        <node identifier="v4-n-wp3" xsi:type="Element" elementRef="el-wp-3" x="490" y="165" w="200" h="85"/>
+        <node identifier="v4-n-wp4" xsi:type="Element" elementRef="el-wp-4" x="720" y="165" w="200" h="85"/>
+
+        <connection identifier="v4-c-01" xsi:type="Relationship" relationshipRef="rel-38" source="v4-n-g0" target="v4-n-g1"/>
+        <connection identifier="v4-c-02" xsi:type="Relationship" relationshipRef="rel-39" source="v4-n-g1" target="v4-n-g2"/>
+        <connection identifier="v4-c-03" xsi:type="Relationship" relationshipRef="rel-40" source="v4-n-g2" target="v4-n-g3"/>
+        <connection identifier="v4-c-04" xsi:type="Relationship" relationshipRef="rel-41" source="v4-n-wp1" target="v4-n-wp2"/>
+        <connection identifier="v4-c-05" xsi:type="Relationship" relationshipRef="rel-42" source="v4-n-wp2" target="v4-n-wp3"/>
+        <connection identifier="v4-c-06" xsi:type="Relationship" relationshipRef="rel-43" source="v4-n-wp3" target="v4-n-wp4"/>
+        <connection identifier="v4-c-07" xsi:type="Relationship" relationshipRef="rel-44" source="v4-n-wp1" target="v4-n-g1"/>
+        <connection identifier="v4-c-08" xsi:type="Relationship" relationshipRef="rel-45" source="v4-n-wp2" target="v4-n-g2"/>
+        <connection identifier="v4-c-09" xsi:type="Relationship" relationshipRef="rel-46" source="v4-n-wp3" target="v4-n-g2"/>
+        <connection identifier="v4-c-10" xsi:type="Relationship" relationshipRef="rel-47" source="v4-n-wp4" target="v4-n-g3"/>
+      </view>
+    </diagrams>
+  </views>
+</model>

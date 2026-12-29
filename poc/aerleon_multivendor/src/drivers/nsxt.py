@@ -10,7 +10,7 @@ Enforces at the hypervisor VMkernel vsip filter without in-guest agents.
 """
 
 from typing import List, Dict, Any
-from datetime import datetime
+from datetime import datetime, timezone
 from .base import (
     IEnforcementDriver,
     FabricType,
@@ -141,7 +141,7 @@ class NsxtDfwDriver(IEnforcementDriver):
             "lease": lease,
             "compiled": compiled,
             "mode": mode,
-            "provisioned_at": datetime.utcnow().isoformat() + "Z"
+            "provisioned_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         }
 
         return ProvisionResult(
@@ -170,7 +170,7 @@ class NsxtDfwDriver(IEnforcementDriver):
                 state=ConnectionState.ESTABLISHED,
                 packets_transferred=584100,
                 bytes_transferred=380200000,
-                last_flow_timestamp=datetime.utcnow().isoformat() + "Z",
+                last_flow_timestamp=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                 latency_ms=0.12,
                 drop_reason=None
             )

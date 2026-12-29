@@ -36,7 +36,7 @@ flowchart TB
     subgraph AWS_CLOUD ["☁️ AWS Europe (Ireland) VPC"]
         AWS_NFW["🔥 AWS Network Firewall<br/><b>[North-South Inspection VPC]</b><br/><i>targeted_aws-network-firewall-eu.json</i>"]
         AWS_SG["🔒 AWS Security Groups<br/><b>[East-West Microseg]</b><br/><i>targeted_aws-nsg-billing.json</i>"]
-        AWS_WEB["💻 AP_BILLING_WEB<br/><code>203.0.113.10/32</code>"]
+        AWS_WEB["💻 AP_BILLING_WEB<br/><code>10.100.1.10/32</code>"]
         AWS_DB["🗄️ AP_BILLING_DB<br/><code>10.100.2.10/32</code>"]
         AWS_WEB -->|MySQL / 3306| AWS_DB
     end
@@ -52,7 +52,7 @@ flowchart TB
     subgraph PRIVATE_CLOUD ["🏛️ Frankfurt Private Cloud (On-Premises)"]
         NSXT_DFW["⚡ VMware NSX-T DFW<br/><b>[East-West Hypervisor DFW]</b><br/><i>targeted_nsxt-dfw-overlay.json</i>"]
         SAP_APP["⚙️ SAP S/4HANA App<br/><code>10.60.1.50/32</code>"]
-        SAP_DB["🗄️ HANA / Postgres DB<br/><code>198.51.200.10/32</code>"]
+        SAP_DB["🗄️ HANA / Postgres DB<br/><code>10.60.2.10/32</code>"]
         SAP_APP -->|PostgreSQL / 5432| SAP_DB
     end
 

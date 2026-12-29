@@ -8,8 +8,8 @@ set -euo pipefail
 echo '>>> [Check Point] Starting API Object Provisioning...'
 
 # --- 1. Network Objects & Hosts ---
-mgmt_cli -r true add host name "AP_BILLING_PROD_1" ipv4-address "203.0.113.10" comments "Production Billing Services Workloads" --format json
-mgmt_cli -r true add host name "AP_BILLING_PROD_2" ipv4-address "203.0.113.11" comments "Production Billing Services Workloads" --format json
+mgmt_cli -r true add host name "AP_BILLING_PROD_1" ipv4-address "10.100.1.10" comments "Production Billing Services Workloads" --format json
+mgmt_cli -r true add host name "AP_BILLING_PROD_2" ipv4-address "10.100.1.11" comments "Production Billing Services Workloads" --format json
 mgmt_cli -r true add host name "AP_PAYMENT_GATEWAY" ipv4-address "10.200.5.50" comments "PCI-Compliant Payment Gateway VIP" --format json
 mgmt_cli -r true add network name "CORP_AUTH_SERVERS" subnet4 "10.50.0.0" mask-length4 24 comments "Active Directory / Kerberos Authentication Cluster" --format json
 mgmt_cli -r true add network name "SEC_MGMT_MONITORING" subnet4 "172.16.10.0" mask-length4 24 comments "Centralized Prometheus & SIEM Forwarders" --format json

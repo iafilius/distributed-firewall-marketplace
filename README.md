@@ -38,3 +38,18 @@ python3 poc/aerleon_multivendor/run_opa_demo.py
 # 3. Run Pluggable Enforcement Drivers (Illumio 4D RAEL, NSX-T DFW, Closed-Loop Telemetry)
 python3 poc/aerleon_multivendor/run_drivers_demo.py
 ```
+
+---
+
+## 🏛️ Tier L Architecture-as-Code & Fitness Gates
+
+* 🧭 [**Architecture Hub (`docs/architecture/README.md`)**](docs/architecture/README.md) — Complete 12-section `arc42` architecture, 7 MADR 4.0 ADRs (with Rejected Options & Re-Check Triggers), pure-vector PlantUML C4/DDD/Sequence SVGs, vendor-neutral ArchiMate 3.2 XML, Day-2 State-Transition Matrices, and STRIDE Threat & Sink Map.
+* 📊 [**Deterministic Status & Capability Summary**](docs/architecture/status_and_capability_summary.md)
+
+```bash
+# Run OPA Rego unit tests, Architecture Drift Gate, Deterministic Status Check & Pytest Suite
+opa test poc/aerleon_multivendor/policies policies -v
+python3 scripts/verify_architecture_drift.py
+python3 scripts/generate_status_summary.py --check
+pytest tests -v
+```

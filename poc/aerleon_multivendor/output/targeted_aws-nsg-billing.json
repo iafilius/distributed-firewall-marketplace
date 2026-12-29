@@ -6,11 +6,11 @@
       "IpProtocol": "tcp",
       "IpRanges": [
         {
-          "CidrIp": "203.0.113.10/32",
+          "CidrIp": "10.100.1.10/32",
           "Description": "ew-aws-billing-web-to-db: AWS VPC East-West: Web Tier to Aurora DB Cluster"
         },
         {
-          "CidrIp": "203.0.113.11/32",
+          "CidrIp": "10.100.1.11/32",
           "Description": "ew-aws-billing-web-to-db: AWS VPC East-West: Web Tier to Aurora DB Cluster"
         }
       ],
@@ -21,11 +21,11 @@
       "IpProtocol": "tcp",
       "IpRanges": [
         {
-          "CidrIp": "203.0.113.10/32",
+          "CidrIp": "10.100.1.10/32",
           "Description": "ns-aws-billing-to-azure-payment: Cross-Cloud Transit: AWS Billing calling Azure Payment Gateway API"
         },
         {
-          "CidrIp": "203.0.113.11/32",
+          "CidrIp": "10.100.1.11/32",
           "Description": "ns-aws-billing-to-azure-payment: Cross-Cloud Transit: AWS Billing calling Azure Payment Gateway API"
         }
       ],
@@ -36,11 +36,11 @@
       "IpProtocol": "tcp",
       "IpRanges": [
         {
-          "CidrIp": "203.0.113.10/32",
+          "CidrIp": "10.100.1.10/32",
           "Description": "ns-aws-billing-to-sap-erp: Hybrid Cloud: AWS Billing syncing transactions with On-Prem SAP ERP"
         },
         {
-          "CidrIp": "203.0.113.11/32",
+          "CidrIp": "10.100.1.11/32",
           "Description": "ns-aws-billing-to-sap-erp: Hybrid Cloud: AWS Billing syncing transactions with On-Prem SAP ERP"
         }
       ],
@@ -51,11 +51,11 @@
       "IpProtocol": "tcp",
       "IpRanges": [
         {
-          "CidrIp": "203.0.113.10/32",
+          "CidrIp": "10.100.1.10/32",
           "Description": "ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD"
         },
         {
-          "CidrIp": "203.0.113.11/32",
+          "CidrIp": "10.100.1.11/32",
           "Description": "ns-global-auth-access: Mandatory Platform Baseline: Workloads authenticating against Corp AD"
         },
         {

@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://distributed-firewall.example/schemas/opa_request_input.schema.json",
+  "title": "OPA Guardrail Self-Service Connectivity Request Input",
+  "description": "Validates input JSON payloads evaluated by enterprise.firewall.guardrails.",
+  "type": "object",
+  "required": [
+    "request_id",
+    "consumer_app",
+    "consumer_zone",
+    "provider_app",
+    "provider_zone",
+    "protocol",
+    "port",
+    "lease_duration_days",
+    "ticket_ref",
+    "source_subnet",
+    "destination_cidr"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "consumer_app": {
+      "type": "string",
+      "minLength": 1
+    },
+    "consumer_zone": {
+      "type": "string",
+      "enum": [
+        "ZONE_AWS_PROD",
+        "ZONE_AZURE_PCI",
+        "ZONE_ONPREM_SAP_DC",
+        "ZONE_LEGACY_MAINFRAME",
+        "ZONE_SECURITY_SOC",
+        "ZONE_DEV_SANDBOX"
+      ]
+    },
+    "provider_app": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_zone": {
+      "type": "string",
+      "enum": [
+        "ZONE_AWS_PROD",
+        "ZONE_AZURE_PCI",
+        "ZONE_ONPREM_SAP_DC",
+        "ZONE_LEGACY_MAINFRAME",
+        "ZONE_SECURITY_SOC",
+        "ZONE_DEV_SANDBOX"
+      ]
+    },
+    "protocol": {
+      "type": "string",
+      "enum": ["TCP", "UDP", "ICMP", "IP"]
+    },
+    "port": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "lease_duration_days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 365
+    },
+    "ticket_ref": {
+      "type": "string"
+    },
+    "source_subnet": {
+      "type": "string",
+      "pattern": "^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)/(3[0-2]|[12]?[0-9])$"
+    },
+    "destination_cidr": {
+      "type": "string",
+      "pattern": "^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)/(3[0-2]|[12]?[0-9])$"
+    },
+    "is_emergency_quarantine": {
+      "type": "boolean"
+    },
+    "auth_context": {
+      "type": "object",
+      "description": "Trusted server-injected RBAC identity context (stripped from untrusted client payloads by OpaGuardrailEvaluator).",
+      "required": ["verified", "role", "actor"],
+      "additionalProperties": false,
+      "properties": {
+        "verified": {
+          "type": "boolean"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

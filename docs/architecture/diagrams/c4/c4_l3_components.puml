@@ -1,0 +1,60 @@
+@startuml c4_l3_components
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam roundCorner 8
+skinparam ArrowColor #334155
+skinparam ArrowFontColor #1E293B
+skinparam ArrowFontSize 10
+skinparam ArrowThickness 1.3
+skinparam packageStyle rectangle
+skinparam packageBorderColor #94A3B8
+
+title <b>C4 Level 3 — Component View</b>\nCore Control Plane, Pluggable IEnforcementDriver ACL & 8-Target Compilation Engine
+
+package "Policy & Domain Models (src/models.py & policies/)" as pkg_models #F8FAFC {
+  component "<b>FirewallPolicyBundle</b>\nNetworkObject, ServiceObject,\nPolicyRule, NatRule" as models #E2E8F0
+  database "<b>Agnostic YAML Policies</b>\npolicies.yaml, networks.yaml,\nservices.yaml, nat_policies.yaml" as yaml_pol #DBEAFE
+}
+
+package "Policy Guardrail Engine (src/opa_evaluator.py)" as pkg_opa #EFF6FF {
+  component "<b>OpaGuardrailEvaluator</b>\nevaluate(payload)\ncompile_wasm(output_dir)" as opa_eval #2563EB;text:FFFFFF
+  artifact "<b>guardrails.rego</b>\n6 hard deny rules +\nRBAC emergency_override" as rego #BFDBFE
+}
+
+package "Two-Tier Topology & Compilation (src/)" as pkg_topo #FEF3C7 {
+  component "<b>TopologyRouter</b>\nresolve_zone_for_ip()\nfind_enforcement_points_for_path()\nfilter_bundle_for_enforcement_point()" as topo #D97706;text:FFFFFF
+  database "<b>routing_topology.json</b>\n6 Security Zones,\n8 Enforcement Points,\n5 Bidirectional Adjacencies" as topo_json #FDE68A
+  component "<b>MigrationBridge</b>\nload_agnostic_yaml_bundle()\nrun_orchestration()\nReverse Check Point -> NSX-T" as bridge #B45309;text:FFFFFF
+  component "<b>8-Target Vendor Exporters</b>\nnsxt_exporter, aws_exporter,\nazure_exporter, checkpoint_exporter,\ncisco_exporter, paloalto_exporter,\nnat_exporter, checkpoint_importer" as exporters #F59E0B;text:FFFFFF
+}
+
+package "Pluggable Driver Anti-Corruption Layer (src/drivers/)" as pkg_drv #F3E8FF {
+  component "<b>EnforcementManager</b>\nselect_drivers_for_workloads()\ndispatch_lease() / revoke_lease()\nquery_telemetry() / emergency_quarantine()" as mgr #7C3AED;text:FFFFFF
+  component "<b>NautobotSSoTResolver</b>\nresolve_workload(app_id, env)\n-> WorkloadContext + FabricType" as ssot #059669;text:FFFFFF
+  interface "<b>IEnforcementDriver (ABC)</b>\nbase.py: supports_workload(),\ncompile_dynamic_objects(),\nprovision_lease(), revoke_lease(),\nquery_telemetry(), emergency_quarantine()" as iface #6D28D9
+  component "<b>IllumioDriver</b>\nillumio.py [BARE_METAL]\n4D RAEL Scoped RuleSet\nPCE REST API" as d_illumio #4C1D95;text:FFFFFF
+  component "<b>NsxtDfwDriver</b>\nnsxt.py [ESXI_VM]\nDynamic NSGroup Tags\nNSX-T Policy API" as d_nsxt #4C1D95;text:FFFFFF
+  component "<b>AerleonPerimeterDriver</b>\naerleon.py [PERIMETER / CLOUD_VPC]\nMulti-Vendor ACL Term\nCross-Boundary Enforcer" as d_aerleon #4C1D95;text:FFFFFF
+  component "<b>TelemetryEngine</b>\ntelemetry.py\ndiagnose_connection() [SVC-03]\naudit_dormant_leases() [SVC-04]" as telem #0F766E;text:FFFFFF
+}
+
+' --- Relationships ---
+yaml_pol --> bridge : "Loads desired state"
+bridge --> models : "Hydrates bundle"
+bridge --> topo : "Filters rules per target EP"
+topo --> topo_json : "Loads zone graph"
+bridge --> exporters : "Compiles per-vendor syntax"
+
+opa_eval --> rego : "Evaluates & compiles\npolicy.wasm"
+opa_eval ..> mgr : "Gates lease dispatch &\nemergency_override"
+
+mgr --> ssot : "Resolves WorkloadContext"
+mgr --> iface : "Dispatches via uniform ACL"
+d_illumio -up-|> iface : "implements"
+d_nsxt -up-|> iface : "implements"
+d_aerleon -up-|> iface : "implements"
+telem --> mgr : "Polls active flow\ntelemetry across drivers"
+@enduml

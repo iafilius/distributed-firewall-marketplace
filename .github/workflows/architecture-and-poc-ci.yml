@@ -1,0 +1,50 @@
+name: Architecture Fitness, OPA Policy & Multi-Vendor POC CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  architecture-and-poc-gates:
+    name: Contracts, OPA, Pytest & Architecture Drift Gates
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python test dependencies
+        run: python3 -m pip install --upgrade pip pytest pyyaml jsonschema
+
+      - name: Install Open Policy Agent (OPA)
+        run: |
+          curl -sSL -o /usr/local/bin/opa https://openpolicyagent.org/downloads/v1.0.0/opa_linux_amd64_static
+          chmod +x /usr/local/bin/opa
+          opa version
+
+      - name: Run OPA Rego Guardrail Unit Tests
+        run: opa test poc/aerleon_multivendor/policies policies -v
+
+      - name: Run Architecture Drift & Hygiene Fitness Gate
+        run: python3 scripts/verify_architecture_drift.py
+
+      - name: Verify Deterministic Status & Capability Summary (--check)
+        run: python3 scripts/generate_status_summary.py --check
+
+      - name: Run Full Pytest Suite (Contracts, Exporters, Drivers, Negative Mutations)
+        run: pytest tests -v
+
+      - name: Verify Runnable Multi-Vendor POC Demos
+        run: |
+          python3 poc/aerleon_multivendor/run_demo.py
+          python3 poc/aerleon_multivendor/run_drivers_demo.py
+          python3 poc/aerleon_multivendor/run_opa_demo.py

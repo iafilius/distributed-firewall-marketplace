@@ -1,0 +1,65 @@
+@startuml view_01_operating_model
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam roundCorner 6
+skinparam ArrowColor #334155
+skinparam ArrowFontColor #1E293B
+skinparam ArrowFontSize 10
+skinparam ArrowThickness 1.3
+skinparam packageStyle rectangle
+
+title <b>ArchiMate 3.2 View 1 — Business Operating Model, Two-Layer Support & 4-Gate Adoption</b>\nUniversal Distributed Firewall Marketplace
+
+package "Motivation & Strategy Layer" as strat #F5DEAA;line:B45309 {
+  rectangle "<<Goal>>\n<b>Zero-Trust Velocity & Rule Hygiene</b>\nProvision in < 60s; eliminate Rule Fear" as g1 #CCCCFF;line:6B21A8
+  rectangle "<<Principle>>\n<b>Rules Are Derived Data</b>\nZero manual IP-to-IP firewall authoring" as p1 #CCCCFF;line:6B21A8
+  rectangle "<<Capability>>\n<b>Productized Firewall Marketplace</b>\nHeadless IDP + Policy-as-Code + Multi-Vendor" as cap1 #F5DEAA;line:B45309
+}
+
+package "Business Layer — Product Portfolio & Consumable Services" as biz #FEF9C3;line:A16207 {
+  rectangle "<<BusinessService>>\n<b>Product A: Developer Portal Marketplace</b>\nSVC-01 Publish | SVC-02 Ephemeral Lease\nSVC-03 Path Debug | SVC-04 Zombie Pruning" as svc_a #FFFFB5;line:A16207
+  rectangle "<<BusinessService>>\n<b>Product B: SecOps Policy Guardrails</b>\nSVC-05 Priority-0 Quarantine (< 10s)\nSVC-06 Immutable Compliance Binders" as svc_b #FFFFB5;line:A16207
+  rectangle "<<BusinessService>>\n<b>Product C: Connectivity Orchestrator</b>\nSVC-07 Drift Reconciliation (< 15m)\nSVC-08 Zero-Downtime Vendor Cutover" as svc_c #FFFFB5;line:A16207
+}
+
+package "Explicit Two-Layer Support Boundary (ADR-001)" as support #F8FAFC;line:475569 {
+  rectangle "<<BusinessRole>>\n<b>Layer 1: Vendor Platform ProSupport</b>\nHardware ASICs, Hypervisor Kernel (vsip),\nCloud IaaS FW APIs, PCE/VEN Agent OS\n<i>SLA: Vendor Commercial Contract</i>" as l1 #DCFCE7;line:15803D
+  rectangle "<<BusinessRole>>\n<b>Layer 2: Platform Engineering & OSS Maintainer</b>\nOPA Rego Guardrails, TopologyRouter,\nIEnforcementDriver ACL, Aerleon & Batfish CI\n<i>SLA: Internal Platform Team & OSS Community</i>" as l2 #CFFAFE;line:0E7490
+}
+
+package "Implementation & Migration — 4-Gate Enterprise Adoption Model" as gates #FCE7F3;line:BE185D {
+  rectangle "<<Plateau>>\n<b>Gate 0: ARB Approval</b>\nTier L Blueprint, ADRs 001-007,\nSTRIDE & Support Boundary Sign-Off" as gate0 #FFE0E0;line:BE185D
+  rectangle "<<Plateau>>\n<b>Gate 1: Lab / PoC Demo</b>\n8-Target Compilation, OPA Wasm,\n3-Driver ACL & Telemetry Verified" as gate1 #FFE0E0;line:BE185D
+  rectangle "<<Plateau>>\n<b>Gate 2: Pilot Go / No-Go</b>\nNon-Prod Test Mode -> Enforced,\nBatfish Proof & Safety Hold Proven" as gate2 #FFE0E0;line:BE185D
+  rectangle "<<Plateau>>\n<b>Gate 3: Production Wave</b>\nMulti-Zone Rollout, SVC-04 Pruning\n& Legacy Ticket Workflow Sunset" as gate3 #FFE0E0;line:BE185D
+}
+
+' --- Relationships ---
+cap1 ..|> g1 : "<<Realization>>"
+p1 --> cap1 : "<<Influence>>"
+svc_a ..|> cap1 : "<<Realization>>"
+svc_b ..|> cap1 : "<<Realization>>"
+svc_c ..|> cap1 : "<<Realization>>"
+
+l2 --> svc_a : "<<Assignment>>"
+l2 --> svc_b : "<<Assignment>>"
+l2 --> svc_c : "<<Assignment>>"
+l1 --> l2 : "<<Serving>>\nUnderlying vendor API &\nhardware enforcement SLAs"
+
+gate0 --> gate1 : "<<Triggering>>"
+gate1 --> gate2 : "<<Triggering>>"
+gate2 --> gate3 : "<<Triggering>>"
+gate3 ..|> cap1 : "<<Realization>>"
+
+legend right
+  |<#CCCCFF> Motivation (Goal / Principle) |
+  |<#F5DEAA> Strategy (Capability) |
+  |<#FFFFB5> Business (Service) |
+  |<#CFFAFE> Layer 2 Platform/OSS Support |
+  |<#DCFCE7> Layer 1 Vendor ProSupport |
+  |<#FFE0E0> Implementation Gate / Plateau |
+endlegend
+@enduml

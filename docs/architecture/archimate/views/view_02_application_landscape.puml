@@ -1,0 +1,64 @@
+@startuml view_02_application_landscape
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam roundCorner 6
+skinparam ArrowColor #334155
+skinparam ArrowFontColor #1E293B
+skinparam ArrowFontSize 10
+skinparam ArrowThickness 1.3
+skinparam packageStyle rectangle
+
+title <b>ArchiMate 3.2 View 2 — Application Landscape, Data Objects & IEnforcementDriver ACL</b>\nMapped 1:1 to Verified Repository Modules (repo_path Maintenance Properties)
+
+package "Application Services" as app_svc #E0F2FE;line:0369A1 {
+  rectangle "<<ApplicationService>>\n<b>Self-Service Lease API</b>\nSVC-01 / SVC-02" as as_lease #CFFAFE;line:0E7490
+  rectangle "<<ApplicationService>>\n<b>Guardrail & AST Proof</b>\nOPA Wasm + Batfish" as as_guard #CFFAFE;line:0E7490
+  rectangle "<<ApplicationService>>\n<b>Telemetry & Audit Service</b>\nSVC-03 / SVC-04 / SVC-06" as as_telem #CFFAFE;line:0E7490
+}
+
+package "Core Application Components" as app_comp #F0F9FF;line:0284C7 {
+  rectangle "<<ApplicationComponent>>\n<b>OpaGuardrailEvaluator</b>\nsrc/opa_evaluator.py\n<i>ADR-002</i>" as ac_opa #B5FFFF;line:0E7490
+  rectangle "<<ApplicationComponent>>\n<b>NautobotSSoTResolver</b>\nsrc/drivers/ssot_resolver.py\n<i>ADR-003</i>" as ac_ssot #B5FFFF;line:0E7490
+  rectangle "<<ApplicationComponent>>\n<b>TopologyRouter</b>\nsrc/topology_router.py\n<i>ADR-003</i>" as ac_topo #B5FFFF;line:0E7490
+  rectangle "<<ApplicationComponent>>\n<b>MigrationBridge & Exporters</b>\nsrc/migration_bridge.py\n<i>ADR-005</i>" as ac_bridge #B5FFFF;line:0E7490
+  rectangle "<<ApplicationComponent>>\n<b>EnforcementManager</b>\nsrc/drivers/manager.py\n<i>ADR-004</i>" as ac_mgr #B5FFFF;line:0E7490
+  rectangle "<<ApplicationComponent>>\n<b>TelemetryEngine</b>\nsrc/drivers/telemetry.py\n<i>ADR-006</i>" as ac_telem #B5FFFF;line:0E7490
+  rectangle "<<ApplicationComponent>>\n<b>Publication Exporter</b>\nscripts/export_publications.py\n<i>ADR-007</i>" as ac_pub #B5FFFF;line:0E7490
+}
+
+package "Anti-Corruption Layer (IEnforcementDriver Contract)" as app_acl #EDE9FE;line:6D28D9 {
+  interface "<<ApplicationInterface>>\n<b>IEnforcementDriver</b>\nsrc/drivers/base.py" as ai_drv #DDD6FE;line:5B21B6
+  rectangle "<<ApplicationComponent>>\n<b>IllumioDriver</b>\nsrc/drivers/illumio.py\n[BARE_METAL]" as ac_illumio #B5FFFF;line:0E7490
+  rectangle "<<ApplicationComponent>>\n<b>NsxtDfwDriver</b>\nsrc/drivers/nsxt.py\n[ESXI_VM]" as ac_nsxt #B5FFFF;line:0E7490
+  rectangle "<<ApplicationComponent>>\n<b>AerleonPerimeterDriver</b>\nsrc/drivers/aerleon.py\n[PERIMETER / VPC]" as ac_aerleon #B5FFFF;line:0E7490
+}
+
+package "Authoritative Data Objects" as app_data #F8FAFC;line:475569 {
+  rectangle "<<DataObject>>\n<b>Guardrail Policy Set</b>\npolicies/guardrails.rego" as do_rego #E0F2FE;line:0369A1
+  rectangle "<<DataObject>>\n<b>FirewallPolicyBundle</b>\nsrc/models.py + policies.yaml" as do_bundle #E0F2FE;line:0369A1
+  rectangle "<<DataObject>>\n<b>Routing Topology Graph</b>\ndata/routing_topology.json" as do_topo #E0F2FE;line:0369A1
+  rectangle "<<DataObject>>\n<b>Lease & Telemetry Models</b>\nServiceSubscriptionLease /\nWorkloadContext / FlowTelemetry" as do_lease #E0F2FE;line:0369A1
+}
+
+' --- Relationships ---
+ac_opa ..|> as_guard : "<<Realization>>"
+ac_mgr ..|> as_lease : "<<Realization>>"
+ac_telem ..|> as_telem : "<<Realization>>"
+ac_pub ..|> as_telem : "<<Realization>>"
+
+ac_opa --> do_rego : "<<Access: Read>>"
+ac_topo --> do_topo : "<<Access: Read>>"
+ac_bridge --> do_bundle : "<<Access: Read/Write>>"
+ac_bridge --> ac_topo : "<<Serving>>"
+ac_mgr --> ac_ssot : "<<Serving>>"
+ac_mgr --> do_lease : "<<Access: Read/Write>>"
+ac_telem --> ac_mgr : "<<Flow>>"
+
+ac_mgr --> ai_drv : "<<Serving>>\nUniform Dispatch"
+ac_illumio ..|> ai_drv : "<<Realization>>"
+ac_nsxt ..|> ai_drv : "<<Realization>>"
+ac_aerleon ..|> ai_drv : "<<Realization>>"
+@enduml

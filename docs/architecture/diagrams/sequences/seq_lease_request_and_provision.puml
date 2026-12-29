@@ -1,0 +1,109 @@
+@startuml seq_lease_request_and_provision
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam roundCorner 6
+skinparam sequenceMessageAlign center
+skinparam sequenceArrowThickness 1.4
+skinparam sequenceParticipantBorderColor #1E3A8A
+skinparam sequenceParticipantBackgroundColor #EFF6FF
+skinparam sequenceLifeLineBorderColor #64748B
+skinparam sequenceBoxBorderColor #94A3B8
+skinparam sequenceDividerBackgroundColor #E2E8F0
+skinparam sequenceDividerFontColor #0F172A
+
+title <b>Runtime Sequence 1 — Self-Service Lease Request, Pre-Flight Proof & Provisioning (SVC-02)</b>\nEnd-to-End Flow from Developer Portal through OPA Wasm, SSoT, Batfish, TopologyRouter & IEnforcementDriver
+
+actor "Developer /\nPortal UI" as portal #08427B
+participant "OPA Wasm\n(In-Browser)" as wasm #DBEAFE
+participant "Nautobot SSoT\n(ssot_resolver)" as ssot #D1FAE5
+participant "Batfish Pre-Flight\n(Digital Twin)" as batfish #FEF3C7
+participant "Two-Tier\nTopologyRouter" as router #FDE68A
+participant "Enforcement\nManager" as mgr #EDE9FE
+participant "IEnforcementDriver\n(Illumio / NSX-T / Aerleon)" as drv #DDD6FE
+participant "TelemetryEngine\n(SVC-03)" as telem #E0F2FE
+
+== Phase 1: Instant In-Browser Policy Validation (< 1ms) ==
+
+portal -> wasm : evaluate(consumer_app, provider_app, port=443,\nprotocol=TCP, ttl=90d, ticket_ref="CHG-1042")
+activate wasm
+wasm -> wasm : Execute compiled policy.wasm\n(guardrails.rego: 5 hard deny checks)
+
+alt Guardrail Violation (e.g. Sandbox -> Prod or Cleartext Port 80)
+  wasm --> portal : DENY + explicit violation reason (< 1ms)
+  note over portal #FEE2E2
+    Blocked locally before Git PR or API call;
+    zero control-plane or ticket backlog load.
+  end note
+else Guardrails Passed (allow == true)
+  wasm --> portal : ALLOW + signed intent lease YAML
+  deactivate wasm
+
+== Phase 2: SSoT Resolution, Two-Tier Path Solving & Digital Twin Proof ==
+
+  portal -> ssot : resolve_workload(consumer_app, env) &\nresolve_workload(provider_app, env)
+  activate ssot
+  ssot --> portal : WorkloadContext (FabricType, 4D RAEL labels,\nVM tags, RFC 5737 CIDRs 198.51.100.0/24 -> 203.0.113.0/24)
+  deactivate ssot
+
+  portal -> router : get_enforcement_points_for_rule(rule, networks)
+  activate router
+  router -> router : resolve_zone_for_ip() [Longest-Prefix Match]\nfind_enforcement_points_for_path() [BFS]
+  router --> portal : Two-Tier Chain:\n[Source EW -> North-South Transit Hops -> Dest EW]
+  deactivate router
+
+  portal -> batfish : verify_ast_preflight(filtered_bundle, routing_topology)
+  activate batfish
+  batfish -> batfish : Prove reachability, zero shadowed terms,\nzero unintended cross-tenant boundary leaks
+
+  alt AST Shadowing or Boundary Leak Detected
+    batfish --> portal : FAIL_CLOSED + packet trace counterexample
+  else Formal AST Proof Passed
+    batfish --> portal : PROOF_VERIFIED (GitOps PR merged)
+    deactivate batfish
+
+== Phase 3: Dynamic Driver Selection & Multi-Vendor Enforcement ==
+
+    portal -> mgr : dispatch_lease(ServiceSubscriptionLease, ENFORCED_MODE)
+    activate mgr
+    mgr -> ssot : Resolve authoritative consumer_ctx & provider_ctx
+    activate ssot
+    ssot --> mgr : Verified WorkloadContext pair
+    deactivate ssot
+
+    mgr -> mgr : select_drivers_for_workloads()\n(Primary fabric driver + aerleon-perimeter if cross-boundary)
+
+    par Fabric-Specific Dynamic Compilation & Push
+      mgr -> drv : IllumioDriver.provision_lease() [BARE_METAL]\n-> 4D RAEL Scoped RuleSet (PCE REST API)
+      activate drv
+      drv --> mgr : ProvisionResult (success=True, PCE committed)
+    else
+      mgr -> drv : NsxtDfwDriver.provision_lease() [ESXI_VM]\n-> Dynamic NSGroup + Scoped SecurityPolicy
+      drv --> mgr : ProvisionResult (success=True, Policy API committed)
+    else
+      mgr -> drv : AerleonPerimeterDriver.provision_lease() [CROSS-BOUNDARY]\n-> Multi-Vendor ACL / Cloud SG compilation
+      drv --> mgr : ProvisionResult (success=True, Perimeter updated)
+      deactivate drv
+    end
+
+    mgr --> portal : List[ProvisionResult] + Lease-to-Driver index recorded
+    deactivate mgr
+
+== Phase 4: Closed-Loop Telemetry Confirmation (SVC-03) ==
+
+    portal -> telem : diagnose_connection(lease_id)
+    activate telem
+    telem -> mgr : query_telemetry(lease_id, window=24h)
+    activate mgr
+    mgr -> drv : Poll socket flow counters & latency
+    activate drv
+    drv --> mgr : FlowTelemetryResult (ESTABLISHED, packets > 0, latency_ms)
+    deactivate drv
+    mgr --> telem : Aggregated enforcer breakdowns
+    deactivate mgr
+    telem --> portal : ConnectionDiagnosticReport (HEALTHY_ESTABLISHED)
+    deactivate telem
+  end
+end
+@enduml

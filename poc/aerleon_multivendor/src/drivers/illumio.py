@@ -10,7 +10,7 @@ Operates on Bare-Metal and Windows physical clusters using native WFP/nftables.
 """
 
 from typing import List, Dict, Any
-from datetime import datetime
+from datetime import datetime, timezone
 from .base import (
     IEnforcementDriver,
     FabricType,
@@ -143,7 +143,7 @@ class IllumioDriver(IEnforcementDriver):
             "lease": lease,
             "compiled": compiled,
             "mode": mode,
-            "provisioned_at": datetime.utcnow().isoformat() + "Z"
+            "provisioned_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         }
 
         return ProvisionResult(
@@ -172,7 +172,7 @@ class IllumioDriver(IEnforcementDriver):
                 state=ConnectionState.ESTABLISHED,
                 packets_transferred=142900,
                 bytes_transferred=89420000,
-                last_flow_timestamp=datetime.utcnow().isoformat() + "Z",
+                last_flow_timestamp=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                 latency_ms=0.45,
                 drop_reason=None
             )
