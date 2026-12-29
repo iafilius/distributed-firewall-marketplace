@@ -11,7 +11,7 @@
 }
 
 @page :first {
-  margin: 22mm 18mm 20mm 18mm;
+  margin: 0;
 
   @bottom-right {
     content: none;
@@ -31,58 +31,163 @@ body {
   padding: 0;
 }
 
-/* Cover Page */
+/* Executive Cover Page */
 .cover-page {
   page-break-after: always;
-  padding-top: 28mm;
+  width: 210mm;
+  min-height: 296mm;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+}
+
+.cover-hero {
+  background-color: #0f172a;
+  color: #f8fafc;
+  padding: 24mm 18mm 18mm 18mm;
+  border-bottom: 3.5pt solid #2563eb;
 }
 
 .cover-kicker {
-  font-size: 9pt;
+  display: inline-block;
+  font-size: 7.8pt;
   font-weight: 700;
-  letter-spacing: 1.4pt;
+  letter-spacing: 1.5pt;
   text-transform: uppercase;
-  color: #1d4ed8;
-  margin-bottom: 8mm;
+  color: #7dd3fc;
+  background-color: #1e293b;
+  border: 0.6pt solid #334155;
+  padding: 1.5mm 3.5mm;
+  border-radius: 2pt;
+  margin-bottom: 7mm;
 }
 
 .cover-title {
-  font-size: 24pt;
-  line-height: 1.18;
+  font-size: 27pt;
+  line-height: 1.12;
   font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 6mm 0;
+  color: #ffffff;
+  margin: 0 0 4.5mm 0;
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
 .cover-subtitle {
   font-size: 11.5pt;
-  line-height: 1.45;
-  color: #334155;
-  margin: 0 0 14mm 0;
+  line-height: 1.42;
+  color: #cbd5e1;
+  margin: 0;
+  max-width: 162mm;
 }
 
-.cover-divider {
-  height: 2.5pt;
-  width: 48mm;
-  background-color: #1d4ed8;
-  margin-bottom: 10mm;
+.cover-body {
+  padding: 12mm 18mm 14mm 18mm;
+  flex: 1;
+}
+
+.cover-kpi-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 3mm 0;
+  margin: 0 -3mm 10mm -3mm;
+}
+
+.cover-kpi-table td {
+  background-color: #f8fafc;
+  border: 0.6pt solid #cbd5e1;
+  border-top: 2.5pt solid #2563eb;
+  padding: 3.5mm 3.5mm 3mm 3.5mm;
+  text-align: left;
+  vertical-align: top;
+}
+
+.cover-kpi-value {
+  font-size: 15pt;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.15;
+  margin-bottom: 1mm;
+}
+
+.cover-kpi-label {
+  font-size: 7.4pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+  color: #1e3a8a;
+  margin-bottom: 0.8mm;
+}
+
+.cover-kpi-desc {
+  font-size: 7.3pt;
+  line-height: 1.3;
+  color: #475569;
+}
+
+.cover-section-heading {
+  font-size: 8.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1pt;
+  color: #1e3a8a;
+  margin: 0 0 3.5mm 0;
+  border-bottom: 0.75pt solid #cbd5e1;
+  padding-bottom: 1.5mm;
+}
+
+.cover-layers-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin: 0 0 9mm 0;
+  font-size: 8pt;
+}
+
+.cover-layers-table td {
+  border: 0.5pt solid #e2e8f0;
+  padding: 2.6mm 3mm;
+  vertical-align: top;
+}
+
+.cover-layers-table tr:nth-child(even) td {
+  background-color: #f8fafc;
+}
+
+.cover-layer-badge {
+  font-weight: 700;
+  color: #1d4ed8;
+  width: 24%;
+}
+
+.cover-layer-pillar {
+  font-weight: 700;
+  color: #0f172a;
+  width: 28%;
 }
 
 .cover-summary-box {
-  background-color: #f8fafc;
+  background-color: #eff6ff;
+  border: 0.6pt solid #bfdbfe;
   border-left: 3pt solid #1d4ed8;
-  padding: 5mm 6mm;
-  margin-bottom: 16mm;
-  font-size: 9pt;
-  color: #334155;
+  padding: 4mm 5mm;
+  margin-bottom: 10mm;
+  font-size: 8.4pt;
+  line-height: 1.45;
+  color: #1e293b;
 }
 
-.cover-meta {
-  font-size: 9.5pt;
-  color: #475569;
+.cover-footer {
+  padding: 5mm 18mm 12mm 18mm;
+}
+
+.cover-meta-bar {
   border-top: 0.75pt solid #cbd5e1;
-  padding-top: 5mm;
-  margin-top: 24mm;
+  padding-top: 4mm;
+  font-size: 8.5pt;
+  color: #475569;
+  display: flex;
+  justify-content: space-between;
 }
 
 /* Chapter Breaks */

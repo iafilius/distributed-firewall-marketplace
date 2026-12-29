@@ -629,7 +629,10 @@ def verify_architecture_drift(
             errors.append(f"Missing rendered SVG for PlantUML source: {puml}")
 
     for svg in svg_files:
-        if svg.with_suffix("") not in puml_stems:
+        # Bespoke branding/hero SVGs under docs/architecture/assets/ do not require a .puml source,
+        # while all diagram SVGs (diagrams/, archimate/views/) strictly enforce 1:1 .puml parity.
+        is_branding_asset = "assets" in svg.relative_to(arch_path).parts
+        if not is_branding_asset and svg.with_suffix("") not in puml_stems:
             errors.append(f"Orphan SVG without matching .puml source (1:1 parity violation): {svg}")
         stxt = svg.read_text(encoding="utf-8", errors="ignore")
         if "<svg" not in stxt.lower():

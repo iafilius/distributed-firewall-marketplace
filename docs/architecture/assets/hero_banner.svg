@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="Distributed Firewall Marketplace — Intent-Driven Multi-Platform Network Security Automation">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090f1d"/>
+      <stop offset="55%" stop-color="#0f1c38"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+    <radialGradient id="glowLeft" cx="18%" cy="35%" r="48%">
+      <stop offset="0%" stop-color="#2563eb" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowRight" cx="84%" cy="52%" r="42%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accentBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="flowLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <pattern id="gridPattern" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect x="0" y="0" width="1280" height="420" rx="16" fill="url(#bgGrad)"/>
+  <rect x="0" y="0" width="1280" height="420" rx="16" fill="url(#gridPattern)"/>
+  <rect x="0" y="0" width="1280" height="420" rx="16" fill="url(#glowLeft)"/>
+  <rect x="0" y="0" width="1280" height="420" rx="16" fill="url(#glowRight)"/>
+  <rect x="0.75" y="0.75" width="1278.5" height="418.5" rx="15.5" fill="none" stroke="#334155" stroke-opacity="0.65" stroke-width="1.5"/>
+
+  <!-- Top Accent Line -->
+  <rect x="48" y="0" width="1184" height="3.5" rx="1.75" fill="url(#accentBar)"/>
+
+  <!-- Left Hero Column -->
+  <!-- Kicker Pill -->
+  <rect x="56" y="48" width="376" height="30" rx="15" fill="#0f294a" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1"/>
+  <circle cx="74" cy="63" r="4.5" fill="#10b981"/>
+  <text x="88" y="67.5" fill="#7dd3fc" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.4">TIER L ARCHITECTURE-AS-CODE  •  ZERO-TRUST</text>
+
+  <!-- Main Title -->
+  <text x="56" y="138" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="800" letter-spacing="-0.8">Distributed Firewall</text>
+  <text x="56" y="190" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="800" letter-spacing="-0.8">Marketplace</text>
+
+  <!-- Accent Rule -->
+  <rect x="56" y="210" width="96" height="4" rx="2" fill="url(#accentBar)"/>
+
+  <!-- Subtitle -->
+  <text x="56" y="248" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17.5" font-weight="400">Intent-Driven, Multi-Platform Network Security Automation</text>
+  <text x="56" y="274" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400">Self-service connectivity leases compiled into zero-waste firewall rules</text>
+
+  <!-- Bottom KPI Pills (Left Column) -->
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <rect x="56" y="314" width="136" height="58" rx="10" fill="url(#cardBg)" stroke="#334155" stroke-width="1"/>
+    <text x="72" y="340" fill="#38bdf8" font-size="20" font-weight="800">8 Targets</text>
+    <text x="72" y="359" fill="#94a3b8" font-size="11" font-weight="600">MULTI-VENDOR</text>
+
+    <rect x="206" y="314" width="136" height="58" rx="10" fill="url(#cardBg)" stroke="#334155" stroke-width="1"/>
+    <text x="222" y="340" fill="#10b981" font-size="20" font-weight="800">&lt; 1 ms</text>
+    <text x="222" y="359" fill="#94a3b8" font-size="11" font-weight="600">OPA WASM</text>
+
+    <rect x="356" y="314" width="136" height="58" rx="10" fill="url(#cardBg)" stroke="#334155" stroke-width="1"/>
+    <text x="372" y="340" fill="#a78bfa" font-size="20" font-weight="800">7 ADRs</text>
+    <text x="372" y="359" fill="#94a3b8" font-size="11" font-weight="600">ARC42 + XML</text>
+
+    <rect x="506" y="314" width="144" height="58" rx="10" fill="url(#cardBg)" stroke="#334155" stroke-width="1"/>
+    <text x="522" y="340" fill="#fbbf24" font-size="20" font-weight="800">122 Tests</text>
+    <text x="522" y="359" fill="#94a3b8" font-size="11" font-weight="600">OPA + PYTEST CI</text>
+  </g>
+
+  <!-- Right Column: Clean 3-Stage Architecture Pipeline Visual -->
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <!-- Subtle Panel Container -->
+    <rect x="698" y="42" width="534" height="332" rx="14" fill="#0b1325" fill-opacity="0.65" stroke="#1e3a8a" stroke-opacity="0.7" stroke-width="1.2"/>
+    <text x="722" y="72" fill="#7dd3fc" font-size="11" font-weight="700" letter-spacing="1.4">COMPOSABLE CONTROL PLANE PIPELINE</text>
+
+    <!-- Stage 1: Self-Service Intent -->
+    <rect x="722" y="90" width="486" height="66" rx="10" fill="url(#cardBg)" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.2"/>
+    <rect x="722" y="90" width="5" height="66" rx="2.5" fill="#38bdf8"/>
+    <text x="744" y="116" fill="#ffffff" font-size="15" font-weight="700">1. Self-Service Product Marketplace</text>
+    <text x="744" y="138" fill="#94a3b8" font-size="12">Developer Portal / CLI  •  Two-Sided Consent  •  Ephemeral TTL Leases</text>
+    <rect x="1116" y="108" width="76" height="26" rx="13" fill="#0c4a6e" stroke="#38bdf8" stroke-opacity="0.5"/>
+    <text x="1154" y="125" text-anchor="middle" fill="#bae6fd" font-size="10.5" font-weight="700">INTENT</text>
+
+    <!-- Arrow 1 -> 2 -->
+    <line x1="965" y1="156" x2="965" y2="178" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrowCyan)"/>
+
+    <!-- Stage 2: Guardrails & Digital Twin -->
+    <rect x="722" y="182" width="486" height="66" rx="10" fill="url(#cardBg)" stroke="#818cf8" stroke-opacity="0.55" stroke-width="1.2"/>
+    <rect x="722" y="182" width="5" height="66" rx="2.5" fill="#818cf8"/>
+    <text x="744" y="208" fill="#ffffff" font-size="15" font-weight="700">2. Policy Guardrails, SSoT &amp; Digital Twin</text>
+    <text x="744" y="230" fill="#94a3b8" font-size="12">OPA Wasm (&lt;1ms)  •  Nautobot SSoT  •  Batfish AST  •  Two-Tier Solver</text>
+    <rect x="1116" y="200" width="76" height="26" rx="13" fill="#312e81" stroke="#818cf8" stroke-opacity="0.5"/>
+    <text x="1154" y="217" text-anchor="middle" fill="#e0e7ff" font-size="10.5" font-weight="700">VERIFY</text>
+
+    <!-- Arrow 2 -> 3 -->
+    <line x1="965" y1="248" x2="965" y2="270" stroke="#10b981" stroke-width="2" marker-end="url(#arrowEmerald)"/>
+
+    <!-- Stage 3: Multi-Vendor Enforcement Fleet -->
+    <rect x="722" y="274" width="486" height="78" rx="10" fill="url(#cardBg)" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.2"/>
+    <rect x="722" y="274" width="5" height="78" rx="2.5" fill="#10b981"/>
+    <text x="744" y="300" fill="#ffffff" font-size="15" font-weight="700">3. Zero-Waste Multi-Vendor Enforcement</text>
+    <text x="744" y="321" fill="#94a3b8" font-size="11.5">NSX-T DFW  •  Illumio 4D RAEL  •  AWS SG/NFW  •  Azure NSG/FW</text>
+    <text x="744" y="339" fill="#94a3b8" font-size="11.5">Check Point  •  Palo Alto PAN-OS  •  Cisco IOS  •  Active-Traffic Hold</text>
+    <rect x="1116" y="297" width="76" height="26" rx="13" fill="#064e3b" stroke="#10b981" stroke-opacity="0.5"/>
+    <text x="1154" y="314" text-anchor="middle" fill="#a7f3d0" font-size="10.5" font-weight="700">ENFORCE</text>
+  </g>
+</svg>

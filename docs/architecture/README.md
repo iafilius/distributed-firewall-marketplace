@@ -1,4 +1,10 @@
+<p align="center">
+  <img src="assets/hero_banner.svg" alt="Distributed Firewall Marketplace — Intent-Driven, Multi-Platform Network Security Automation" width="100%" />
+</p>
+
 # Distributed Firewall Marketplace — Tier L Architecture-as-Code Hub
+
+> **Intent-Driven, Multi-Platform Network Security Automation & Architecture-as-Code**
 
 Welcome to the **Tier L Solution Architecture Blueprint** for the **Distributed Firewall Marketplace**. Every artifact in this suite is authored 100% vendor- and enterprise-neutral, grounded directly in the runnable multi-vendor PoC (`poc/aerleon_multivendor/`), and guarded continuously by automated CI fitness functions so architecture never drifts from code.
 
